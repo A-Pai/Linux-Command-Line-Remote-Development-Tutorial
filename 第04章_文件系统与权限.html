@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第四章 · 文件系统与权限 —— Linux命令行与远程开发教程</title>
+<style>
+
+
+  :root{
+    --paper:#FBFAF7;
+    --paper-2:#F4F1EA;
+    --card:#FFFFFF;
+    --ink:#1F2933;
+    --ink-soft:#4A5863;
+    --ink-faint:#7A8791;
+    --line:#E6E1D6;
+    --brand:#1D6B8A;
+    --brand-soft:#E7F1F5;
+    --brand-deep:#134A60;
+    --accent:#B4552A;
+    --accent-soft:#FBEDE5;
+    --green:#2E7D5B;
+    --green-soft:#E8F3EC;
+    --code-bg:#14252F;
+    --code-ink:#D7E6EA;
+    --code-key:#7FD1C1;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.9;-webkit-font-smoothing:antialiased}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .08s linear}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;position:relative}
+  .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand-deep);letter-spacing:.3px}
+  .brandmark .logo{width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700}
+  .brandmark small{font-weight:400;color:var(--ink-faint);font-size:12px;letter-spacing:0}
+  .chapter-chip{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--brand-deep);border:1px solid var(--line);padding:7px 18px;border-radius:99px;background:var(--card);white-space:nowrap}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:234px minmax(0,1fr);gap:56px}
+  @media(max-width:940px){.wrap{grid-template-columns:1fr;gap:0}}
+  .toc{position:sticky;top:74px;align-self:start;padding:34px 0 40px;max-height:calc(100vh - 90px);overflow:auto}
+  @media(max-width:940px){.toc{display:none}}
+  .toc h4{font-size:11.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin:0 0 14px;padding-left:12px}
+  .toc a{display:block;padding:6px 12px;color:var(--ink-soft);text-decoration:none;font-size:13.5px;border-left:2px solid var(--line);line-height:1.5;transition:.18s}
+  .toc a:hover{color:var(--brand);background:var(--brand-soft);border-left-color:var(--brand)}
+  .toc a.active{color:var(--brand-deep);font-weight:700;border-left-color:var(--accent);background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .toc .toc-num{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-right:7px}
+  article{padding:46px 0 100px;min-width:0}
+  .hero{padding:26px 0 40px;border-bottom:1px solid var(--line);margin-bottom:46px}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-family:var(--serif);font-size:clamp(34px,5.5vw,52px);line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:1px}
+  .hero h1 .en{display:block;font-family:var(--sans);font-size:16px;letter-spacing:4px;color:var(--ink-faint);font-weight:400;margin-top:14px;text-transform:none}
+  .hero .lead{font-size:19px;color:var(--ink-soft);max-width:660px;margin-top:26px;line-height:1.85}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero .meta span{font-size:12.5px;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);padding:5px 12px;border-radius:99px}
+  section{scroll-margin-top:88px;margin-bottom:58px}
+  h2{font-family:var(--serif);font-size:29px;line-height:1.4;margin:0 0 6px;font-weight:700}
+  h2 .num{font-family:var(--mono);font-size:15px;color:var(--accent);display:block;margin-bottom:8px;letter-spacing:2px}
+  h3{font-size:19px;margin:32px 0 10px;color:var(--brand-deep)}
+  p{margin:14px 0}
+  .sec-rule{width:52px;height:3px;background:var(--brand);border-radius:2px;margin:14px 0 26px}
+  .en{font-family:var(--mono);font-size:.86em;color:var(--ink-faint);font-weight:400}
+  strong{color:var(--brand-deep)}
+  .term{border-bottom:1px dashed var(--brand);cursor:help}
+  code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);color:var(--accent);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+  .callout{border-radius:12px;padding:18px 22px 18px 58px;margin:24px 0;position:relative;background:var(--brand-soft);border:1px solid #D3E6ED}
+  .callout:before{content:attr(data-ico);position:absolute;left:20px;top:17px;font-size:20px}
+  .callout .lbl{font-weight:700;color:var(--brand-deep);font-size:13px;letter-spacing:1px;display:block;margin-bottom:2px}
+  .callout p{margin:4px 0}
+.fullname-list{list-style:none;padding:0;margin:6px 0 2px}
+.fullname-list li{padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}
+.fullname-list li:last-child{border-bottom:none}
+.fn-note{margin:6px 0 0!important;color:var(--ink-faint);font-size:12.5px}
+  .callout.warn{background:var(--accent-soft);border-color:#F0D6C6}
+  .callout.warn .lbl{color:var(--accent)}
+  .callout.good{background:var(--green-soft);border-color:#CFE6D7}
+  .callout.good .lbl{color:var(--green)}
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0;box-shadow:var(--shadow)}
+  .figure figcaption{text-align:center;font-size:13px;color:var(--ink-faint);margin-top:16px;letter-spacing:.3px}
+  .figure svg{display:block;width:100%;height:auto}
+  .figure.shot{padding:18px}
+  .figure.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .figure.shot figcaption{margin-top:12px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:24px 0}
+  .steps li{position:relative;padding:14px 20px 14px 60px;border-bottom:1px solid var(--line);counter-increment:s}
+  .steps li:last-child{border-bottom:none}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:13px;width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-family:var(--mono);font-weight:700;font-size:14px;display:grid;place-items:center}
+  .steps li b{display:block;color:var(--ink);margin-bottom:2px}
+  .steps li span{font-size:14.5px;color:var(--ink-soft)}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
+  @media(max-width:620px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+  .card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+  .card h4{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .card p{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.75}
+  .card.a .ic{background:var(--brand-soft);color:var(--brand)}
+  .card.b .ic{background:var(--accent-soft);color:var(--accent)}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);color:var(--brand-deep);font-size:12.5px;letter-spacing:.5px}
+  tbody tr:hover{background:#FCFBF7}
+  .keycap{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--brand-deep)}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 22px;overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7;margin:20px 0}
+  pre .c{color:#7C98A3}
+  pre .k{color:var(--code-key)}
+  pre .s{color:#F0B27A}
+  .task{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:16px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .task .t{font-weight:700;color:var(--green);font-size:13px;letter-spacing:.5px}
+  .task p{margin:6px 0 0;font-size:14.5px;color:var(--ink-soft)}
+  .next{background:linear-gradient(135deg,var(--brand-deep),#1D6B8A);color:#fff;border-radius:18px;padding:30px 34px;margin-top:20px;box-shadow:var(--shadow)}
+  .next .lbl{font-family:var(--mono);font-size:12px;letter-spacing:2px;opacity:.8}
+  .next h3{margin:8px 0 8px;color:#fff;font-size:22px;font-family:var(--serif)}
+  .next p{opacity:.92;margin:0;font-size:14.5px}
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:0 28px 60px}
+  .fab{display:none;position:fixed;right:20px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+  @media(max-width:940px){.fab{display:block}}
+
+  /* 频率标记 */
+  .freq{display:inline-block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.5px;
+    padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:10px;white-space:nowrap}
+  .freq.low{background:var(--paper-2);color:var(--ink-faint);border:1px solid var(--line)}
+
+
+  .acro{color:var(--accent);font-weight:700}
+.apxA{
+    --ink:#152238; --ink2:#3b4c66; --muted:#6c7d96; --line:#dfe6f0; --bg:#f5f7fb; --card:#ffffff;
+    --hard:#2563eb; --hard-bg:#eaf1ff; --hard-line:#bcd2ff;
+    --soft:#ea580c; --soft-bg:#fff2e8; --soft-line:#ffd0ab;
+    --data:#0f9b73; --data-bg:#e7f7f1; --data-line:#a7e3cd;
+    --ok:#16a34a; --ok-bg:#e9f7ee; --bad:#dc2626; --bad-bg:#fdecec;
+    --code-bg:#111b2e; --code-ink:#dbe7ff; --code-cm:#7f9bc4; --code-kw:#ffb454;
+    --shadow:0 1px 2px rgba(20,35,60,.05),0 10px 28px rgba(20,35,60,.05);
+  }
+.apxA *{box-sizing:border-box}
+.apxA{scroll-behavior:smooth}
+.apxA{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+.apxA .wrap{max-width:1440px;margin:0 auto;padding:0 40px}
+.apxA .en{font-family:"Segoe UI",system-ui,sans-serif;color:var(--muted);font-size:.85em;font-weight:500}
+.apxA header.hero{background:var(--ink);color:#fff;padding:58px 0 96px;position:relative;overflow:hidden}
+.apxA header.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--bg);clip-path:polygon(0 100%,100% 100%,100% 0)}
+.apxA .hero .kicker{font-size:13px;letter-spacing:.16em;color:#9db6dd;font-weight:600}
+.apxA .hero h1{font-size:36px;margin:12px 0 14px;line-height:1.3}
+.apxA .hero p{margin:0;color:#cbd8ee;max-width:770px;font-size:16px}
+.apxA .hero .en{color:#a9c1e6}
+.apxA .hero .quote{margin-top:22px;padding-left:16px;border-left:3px solid #5b8def;color:#e4edff;font-size:16px}
+.apxA nav.toc{position:sticky;top:0;z-index:30;background:rgba(245,247,251,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.apxA nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:9px 22px}
+.apxA nav.toc a{white-space:nowrap;font-size:13px;color:var(--ink2);text-decoration:none;padding:6px 12px;border-radius:8px}
+.apxA nav.toc a:hover{background:#e7edf7;color:var(--ink)}
+.apxA main{padding:36px 0 80px}
+.apxA section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 34px;margin:0 0 24px;box-shadow:var(--shadow)}
+.apxA .chapter{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.apxA .chapter .num{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.apxA .chapter .label{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.apxA h2{font-size:24px;margin:8px 0 14px;line-height:1.4}
+.apxA h3{font-size:17px;margin:26px 0 8px}
+.apxA p{margin:10px 0}
+.apxA .lead{font-size:16px;color:var(--ink2)}
+.apxA .say{color:var(--ink2)}
+.apxA .say b{color:var(--ink)}
+.apxA figure{margin:20px 0 10px;text-align:center}
+.apxA figure svg{max-width:100%;height:auto}
+.apxA figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.apxA .note{border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px;border:1px solid var(--line);background:#f8faff}
+.apxA .note.h{border-color:var(--hard-line);background:var(--hard-bg)}
+.apxA .note.s{border-color:var(--soft-line);background:var(--soft-bg)}
+.apxA .note.d{border-color:var(--data-line);background:var(--data-bg)}
+.apxA .note.warn{border-color:#f6c9c9;background:var(--bad-bg)}
+.apxA .note.ok{border-color:#bfe6cd;background:var(--ok-bg)}
+.apxA .note .tag{font-size:12px;font-weight:700;letter-spacing:.06em;display:inline-block;margin-right:8px;color:var(--muted)}
+.apxA .note.h .tag{color:var(--hard)}
+.apxA .note.s .tag{color:var(--soft)}
+.apxA .note.d .tag{color:var(--data)}
+.apxA .note.warn .tag{color:var(--bad)}
+.apxA .note.ok .tag{color:var(--ok)}
+.apxA .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.apxA .grid2{grid-template-columns:1fr}}
+.apxA .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fbfcff}
+.apxA .card.h{border-color:var(--hard-line);background:var(--hard-bg)}
+.apxA .card.s{border-color:var(--soft-line);background:var(--soft-bg)}
+.apxA .card h3{margin:0 0 8px;font-size:16px}
+.apxA ul.clean{list-style:none;padding:0;margin:0}
+.apxA ul.clean li{position:relative;padding:6px 0 6px 26px;font-size:14.5px;color:var(--ink2);border-bottom:1px dashed var(--line)}
+.apxA ul.clean li:last-child{border-bottom:0}
+.apxA ul.clean li:before{content:"";position:absolute;left:4px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--hard)}
+.apxA .card.s ul.clean li:before{background:var(--soft)}
+.apxA .no{color:var(--bad);font-weight:600}
+.apxA .yes{color:var(--ok);font-weight:600}
+.apxA pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:"Cascadia Code","Consolas","SF Mono",monospace;font-size:13px;line-height:1.7;margin:12px 0}
+.apxA pre .cm{color:var(--code-cm)}
+.apxA pre .kw{color:var(--code-kw)}
+.apxA .codelabel{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;margin-top:20px}
+.apxA table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.apxA th, .apxA td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.apxA thead th{background:#eef3fb;color:var(--ink);font-weight:700}
+.apxA tbody tr:nth-child(even){background:#fafbfe}
+.apxA td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+.apxA td:nth-child(2){background:rgba(37,99,235,.045)}
+.apxA td:nth-child(3){background:rgba(234,88,12,.045)}
+.apxA .demo-controls{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.apxA .demo-controls button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid var(--line);background:#eef3fb;color:var(--ink);cursor:pointer}
+.apxA .demo-controls button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.apxA .demo-controls button:hover{filter:brightness(.96)}
+.apxA .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.apxA .stage-grid{grid-template-columns:1fr}}
+.apxA .stage{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcff;transition:background .25s}
+.apxA .stage.h{border-color:var(--hard-line)}
+.apxA .stage.s{border-color:var(--soft-line)}
+.apxA .stage h4{margin:0 0 12px;font-size:15px}
+.apxA .node-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.apxA .node{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:"Cascadia Code","Consolas",monospace}
+.apxA .node.inode{background:var(--hard-bg);border-color:var(--hard-line)}
+.apxA .node.soft{background:var(--soft-bg);border-color:var(--soft-line)}
+.apxA .node.data{background:var(--data-bg);border-color:var(--data-line)}
+.apxA .arrow{color:var(--muted);font-size:15px}
+.apxA .stage .result{margin-top:12px;font-size:13.5px;font-weight:600;padding:9px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);transition:all .25s}
+.apxA .stage.s .result{background:var(--bad-bg);color:var(--bad)}
+.apxA .stage.kill .chain{opacity:.4;filter:grayscale(.7)}
+.apxA .stage.s.kill .node.data{background:#f3f4f6;border-color:#d1d5db}
+.apxA .stage.h.kill .result{background:var(--ok-bg);color:var(--ok)}
+.apxA .steps{counter-reset:st;list-style:none;padding:0;margin:16px 0}
+.apxA .steps li{position:relative;padding:10px 0 10px 46px;border-bottom:1px dashed var(--line);color:var(--ink2);font-size:15px}
+.apxA .steps li:last-child{border-bottom:0}
+.apxA .steps li:before{counter-increment:st;content:counter(st);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.apxA .summary{background:var(--ink);color:#fff;border:0}
+.apxA .summary h2, .apxA .summary .label{color:#fff}
+.apxA .summary .chapter .num{background:#fff;color:var(--ink)}
+.apxA .summary .line{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:15.5px}
+.apxA .summary .line:last-child{border-bottom:0}
+.apxA .summary b{color:#8fb6ff}
+.apxA .summary .line.s b{color:#ffb278}
+.apxA footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 0 40px}
+
+
+.apxA{margin:0 0 8px;border-radius:14px;overflow:hidden}
+.apxA h1,.apxA h2{font-size:20px}
+.apxA nav.toc{display:none}
+.apxB{
+    --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#93c5fd; --blue-tx:#1e3a8a;
+    --teal:#0d9488; --teal-bg:#f0fdfa; --teal-bd:#5eead4; --teal-tx:#115e59;
+    --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fcd34d; --amber-tx:#92400e;
+    --gray-bg:#f1f5f9; --gray-bd:#cbd5e1; --gray-tx:#334155;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --surface:#f8fafc;
+  }
+.apxB *{box-sizing:border-box}
+.apxB{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.85;font-size:16px}
+.apxB .wrap{max-width:880px;margin:0 auto;padding:56px 28px 80px}
+.apxB header{border-bottom:3px solid var(--line);padding-bottom:28px;margin-bottom:44px}
+.apxB h1{font-size:34px;line-height:1.35;margin:0 0 12px;letter-spacing:-.5px}
+.apxB h1 .bar{display:inline-block;width:8px;height:32px;background:var(--blue);border-radius:4px;vertical-align:-3px;margin-right:14px}
+.apxB .lead{color:var(--muted);font-size:17px;margin:0}
+.apxB h2{font-size:23px;margin:52px 0 18px;padding-left:14px;border-left:5px solid var(--blue);line-height:1.4}
+.apxB h2.teal{border-left-color:var(--teal)}
+.apxB h2.amber{border-left-color:var(--amber)}
+.apxB p{margin:14px 0}
+.apxB strong{color:var(--blue-tx)}
+.apxB code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.9em;color:#0f172a}
+.apxB figure{margin:24px 0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.apxB figure svg{display:block;width:100%;height:auto}
+.apxB figcaption{text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
+.apxB .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.apxB .steps li{position:relative;padding:12px 0 12px 52px;border-bottom:1px solid var(--line)}
+.apxB .steps li:last-child{border-bottom:none}
+.apxB .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+.apxB .term{background:#0f172a;border-radius:12px;overflow:hidden;margin:24px 0;box-shadow:0 6px 20px rgba(15,23,42,.12)}
+.apxB .term-head{background:#1e293b;padding:10px 16px;display:flex;gap:7px;align-items:center}
+.apxB .term-head i{width:11px;height:11px;border-radius:50%;display:block}
+.apxB .term-head i:nth-child(1){background:#ef4444}
+.apxB .term-head i:nth-child(2){background:#f59e0b}
+.apxB .term-head i:nth-child(3){background:#22c55e}
+.apxB .term-head span{color:#94a3b8;font-size:13px;margin-left:10px}
+.apxB .term-body{padding:18px 20px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:14px;line-height:1.9;color:#e2e8f0;overflow-x:auto}
+.apxB .term-body .u{color:#7dd3fc}
+.apxB .term-body .c{color:#94a3b8}
+.apxB .term-body .o{color:#fcd34d}
+.apxB .term-body .p{color:#86efac}
+.apxB .note{background:var(--amber-bg);border:1px solid var(--amber-bd);border-left:5px solid var(--amber);border-radius:8px;padding:14px 18px;margin:20px 0;font-size:15px}
+.apxB table{border-collapse:collapse;width:100%;margin:20px 0;font-size:15px}
+.apxB th, .apxB td{border:1px solid var(--line);padding:10px 14px;text-align:left}
+.apxB th{background:var(--blue-bg);color:var(--blue-tx);font-weight:600}
+.apxB td:first-child{font-family:"SFMono-Regular",Consolas,monospace;color:#0f172a}
+.apxB .summary{background:linear-gradient(#f8fafc,#f1f5f9);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-top:24px}
+.apxB .summary p:last-child{margin-bottom:0}
+.apxB footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:640px){.apxB h1{font-size:27px}
+.apxB .wrap{padding:36px 18px 60px}
+.apxB{font-size:15px}}
+
+
+.apxB{margin:0 0 8px;border-radius:14px;overflow:hidden}
+.apxB h1{font-size:20px}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.65)}
+
+/* 章末练习 */
+.drills-intro{color:var(--ink-soft);font-size:14px;margin:6px 0 18px}
+.drill{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;margin:12px 0}
+.drill .q{font-weight:700;color:var(--brand-deep);margin:0 0 8px;line-height:1.6}
+.drill .why{font-size:13px;color:var(--accent);margin:6px 0 0}
+.drill .why b{color:var(--accent)}
+.drill .key{font-size:13px;color:var(--ink-soft);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line)}
+.drill .key b{color:var(--brand-deep)}
+
+/* 动手做：分步操作引导 */
+.drill .howto{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.drill .howto-title{font-weight:700;color:var(--brand-deep);font-size:13px;margin:0 0 8px}
+.drill .howto ol{margin:0;padding-left:22px}
+.drill .howto li{margin:8px 0;font-size:13px;line-height:1.65;color:var(--ink)}
+.drill .howto pre{margin:6px 0 8px;font-size:12.5px;padding:12px 14px;line-height:1.6}
+.drill .howto .expect{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--green)}
+.drill .howto .expect b{color:var(--green)}
+
+/* 代码块复制按钮：整块复制 + 多行逐行复制 */
+.copy-btn,.line-copy-btn{position:absolute;z-index:3;background:rgba(255,255,255,.10);color:var(--code-ink);border:1px solid rgba(215,230,234,.30);border-radius:6px;padding:3px 10px;font-family:var(--sans);font-size:11px;line-height:1.4;cursor:pointer;transition:opacity .15s,background .15s,color .15s}
+.copy-btn{top:8px;right:10px;opacity:.72}
+.copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.copy-btn.done,.line-copy-btn.done{color:#7FD1C1;border-color:#7FD1C1;opacity:1}
+.line-copy-btn{top:2px;right:58px;padding:2px 7px;font-size:10.5px;opacity:.35}
+pre:hover .line-copy-btn{opacity:.75}
+.line-copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.code-line{display:block;position:relative;padding-right:118px;min-height:1.6em}
+@media print{.copy-btn,.line-copy-btn{display:none}}
+pre{position:relative}
+
+/* 上一章导航 */
+.prev-nav{display:inline-block;font-size:12.5px;color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);padding-bottom:2px;margin-bottom:14px}
+.prev-nav:hover{color:var(--accent);border-bottom-style:solid}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark"><span class="logo">&gt;_</span> Linux命令行与远程开发 <small>教程</small></div>
+    <div class="chapter-chip">第四章 文件系统与权限</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <nav class="toc" aria-label="章节目录">
+    <h4>本章目录</h4>
+    <a href="#preface"><span class="toc-num">00</span>卷首语</a>
+    <a href="#fs"><span class="toc-num">01</span>文件系统：目录树与挂载</a>
+    <a href="#navigate"><span class="toc-num">02</span>目录导航与 ls</a>
+    <a href="#ops"><span class="toc-num">03</span>文件操作</a>
+    <a href="#viewfile"><span class="toc-num">04</span>查看文件内容</a>
+    <a href="#disk"><span class="toc-num">05</span>磁盘与查找</a>
+    <a href="#user"><span class="toc-num">06</span>用户与用户组</a>
+    <a href="#perm"><span class="toc-num">07</span>权限核心</a>
+    <a href="#link"><span class="toc-num">08</span>软硬链接与 inode（了解）</a>
+    <a href="#practice"><span class="toc-num">09</span>实操任务</a>
+    <a href="#verify"><span class="toc-num">10</span>验收与故障注入</a>
+    <a href="#summary"><span class="toc-num">11</span>后置与小结</a>
+      <a href="#appendixA"><span class="toc-num">A</span>附件 A · 软硬链接详解</a>
+    <a href="#appendixB"><span class="toc-num">B</span>附件 B · 属主属组详解</a>
+      <a href="#drills"><span class="toc-num">EX</span>章末练习</a>
+  </nav>
+
+  <article>
+
+    <header class="hero">
+      <a class="prev-nav" href="第03章_命令行工具与工作环境.html">← 上一章：命令行工具与工作环境</a>
+      <div class="kicker">Chapter 04 · Filesystem &amp; Permissions</div>
+      <h1>文件系统与权限<span class="en">Filesystem &amp; Permissions</span></h1>
+      <p class="lead">路和操控台都准备好了，这一章我们真正开始"动"服务器上的东西。先认清脚下站的是什么——Linux 的文件系统、那棵从 <code>/</code> 长出来的目录树、有哪些命令能看清它；再学会在目录间来去自如，最后搞懂那个让无数新手栽跟头的 <code>-rw-r--r--</code>，把权限链条从属主一路跑到文件访问，彻底闭环。</p>
+      <div class="meta">
+        <span>第一大部分 · 系统操控</span>
+        <span>模块 2 · 文件与权限</span>
+        <span>核心：ls / find / chmod / chown</span>
+        <span>约 35 分钟读完</span>
+      </div>
+    </header>
+
+    <!-- 卷首语 -->
+    <section id="preface">
+      <h2><span class="num">00 / PREFACE</span>卷首语：从"看得见"到"改得动"</h2>
+      <div class="sec-rule"></div>
+      <p>在终端里，一切都是文件。配置文件、日志、脚本、甚至设备，都以文件的形式摆在那棵目录树上。所以这一章从"脚下"讲起：先认清文件系统和它长出的那棵树，再学会在树里"走"——<code>cd</code>（<span class="acro">c</span>hange <span class="acro">d</span>irectory） 到哪、<code>ls</code>（<span class="acro">l</span>i<span class="acro">s</span>t） 看到什么；然后是"改"，而"改"的前提是搞懂权限。</p>
+      <p>权限是这一章的灵魂，也是 Linux 与 Windows 使用体验差异最大的地方。你会在 FinalShell 的文件面板里看到一列 <code>-rw-r--r--</code>，在终端里看到同样的字符串。这一章结束时，你要能一眼读懂它，并能亲手把它改成想要的样子。</p>
+      <div class="callout" data-ico="🗺️">
+        <span class="lbl">本章的节奏</span>
+        <p>文件系统与目录树是地基，先讲清楚；导航、操作、查找、权限这些重点内容讲透；inode、软硬链接只提一句。权限部分会花最多篇幅——它是后面所有内容的基础。</p>
+      </div>
+    </section>
+
+      <div class="callout" data-ico="🔤">
+        <span class="lbl">本章命令全称（详见配套<a class="xref" href="命令全称速查表.html">《命令全称速查表》</a>）</span>
+        <ul class="fullname-list">
+<li>cat（<span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate）··连接并输出，查看文件内容</li>
+<li>cd（<span class="acro">c</span>hange <span class="acro">d</span>irectory）··切换当前目录</li>
+<li>chmod（<span class="acro">ch</span>ange <span class="acro">mo</span><span class="acro">d</span>e）··修改文件权限</li>
+<li>chown（<span class="acro">ch</span>ange <span class="acro">own</span>er）··修改属主与属组</li>
+<li>cp（<span class="acro">c</span>o<span class="acro">p</span>y）··复制文件或目录</li>
+<li>df（<span class="acro">d</span>isk <span class="acro">f</span>ree）··按分区查看磁盘占用</li>
+<li>du（<span class="acro">d</span>isk <span class="acro">u</span>sage）··按目录查看磁盘占用</li>
+<li>find··按条件查找文件</li>
+<li>groups··显示所属组</li>
+<li>head··查看文件开头几行</li>
+<li>id··显示用户身份与所属组</li>
+<li>kill··向进程发信号（默认终止）</li>
+<li>ls（<span class="acro">l</span>i<span class="acro">s</span>t）··列出目录内容</li>
+<li>mkdir（<span class="acro">m</span>a<span class="acro">k</span>e <span class="acro">d</span><span class="acro">i</span><span class="acro">r</span>ectory）··创建目录</li>
+<li>mv（<span class="acro">m</span>o<span class="acro">v</span>e）··移动或改名</li>
+<li>nohup（<span class="acro">no</span> <span class="acro">h</span>ang<span class="acro">u</span><span class="acro">p</span>）··不挂断地后台运行</li>
+<li>ps（<span class="acro">p</span>rocess <span class="acro">s</span>tatus）··查看进程状态</li>
+<li>pwd（<span class="acro">p</span>rint <span class="acro">w</span>orking <span class="acro">d</span>irectory）··显示当前所在目录</li>
+<li>rm（<span class="acro">r</span>e<span class="acro">m</span>ove）··删除文件或目录</li>
+<li>sort··排序文本行</li>
+<li>su（<span class="acro">s</span>ubstitute <span class="acro">u</span>ser）··切换用户</li>
+<li>sudo（<span class="acro">s</span>ubstitute <span class="acro">u</span>ser an<span class="acro">d</span> d<span class="acro">o</span>）··以管理员权限执行</li>
+<li>tail··查看文件末尾几行（-f 实时跟踪日志）</li>
+<li>top··实时查看进程与资源占用</li>
+<li>touch··创建空文件或更新时间戳</li>
+<li>whoami（<span class="acro">w</span><span class="acro">h</span><span class="acro">o</span> <span class="acro">a</span><span class="acro">m</span> <span class="acro">i</span>）··显示当前用户名</li>
+        </ul>
+        <p class="fn-note">括号里是英文全称，彩色字母提示缩写来源；简称已能说明含义的不再重复给出。命令输入一律小写。</p>
+      </div>
+
+    <!-- 文件系统 -->
+    <section id="fs">
+      <h2><span class="num">01 / FILESYSTEM</span>文件系统：一切皆文件与那棵目录树</h2>
+      <div class="sec-rule"></div>
+      <p>在讲 <code>cd</code>、<code>ls</code> 这些命令之前，先回答一个更根本的问题：<strong>这些文件到底"摆"在哪儿？</strong>换句话说——什么是<strong>文件系统（Filesystem）</strong>？这一节就是整章的地基，理解了它，后面所有命令你都知道自己在操作什么。</p>
+
+      <h3>什么是文件系统（Filesystem）</h3>
+      <p>磁盘刚买来是一块"裸"的存储空间，操作系统要往上面存文件，就得先做两件事：<strong>规划结构</strong>（文件怎么组织、目录怎么嵌套）和<strong>记录台账</strong>（每个文件存在哪块扇区、多大、什么权限）。这套"组织 + 记录"的机制，就是文件系统。没有它，磁盘只是一堆无法分辨的字节；有了它，才有了你能 <code>ls</code> 出来的一个个文件和目录。</p>
+      <p>Linux 有一句名言叫<strong>"一切皆文件"（Everything is a file）</strong>：不只是文档和脚本，硬件设备（在 <code>/dev</code> 下）、进程信息（在 <code>/proc</code> 下）、甚至网络连接，都以"文件"的形式呈现在目录树里。这意味着——<strong>你学会用命令读写文件，就等于拿到了操控整个系统的通用钥匙</strong>。这正是这一章值得花力气的原因。</p>
+      <p>不过这句话很容易被误解成"所有东西都是装数据的普通文件"。恰恰相反：设备之所以能当文件用，是因为 Linux 给它们套上了<strong>同一套文件接口</strong>——打开、读、写、关闭。至于"文件里面"到底装什么，不同对象差别很大。下面把最容易困惑的设备文件单独讲透。</p>
+
+      <h3>设备怎么就成了文件：<code>/dev</code> 里放的是门牌——作为处理入口，不是配置</h3>
+      <p>先直接回答那个最自然的疑问：<strong>设备文件里是不是记着设备的配置？</strong>不是。设备的配置项（比如网卡 IP、挂载参数）在 <code>/etc</code> 里；<code>/dev</code> 下的条目<strong>既不存配置，也不存数据</strong>。它们叫<strong>设备节点（Device Node）</strong>，本质是内核给设备发的一个"门牌号"：你 <code>open</code> 这个门牌，内核就知道该去找哪个驱动程序；你 <code>read</code> / <code>write</code>，就是在跟这个设备本身打交道。</p>
+      <p>所以"一切皆文件"更准确的说法是：<strong>一切皆文件接口</strong>。程序只管按文件的套路操作，不用关心背后是磁盘、键盘、终端，还是一块虚拟的黑洞。</p>
+
+      <table>
+        <thead><tr><th style="width:20%">类型</th><th><code>ls -l</code> 首字符</th><th>怎么访问</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td>普通文件</td><td><code>-</code></td><td>按字节读写存下来的内容</td><td><code>/home/lg/a.txt</code></td></tr>
+          <tr><td>字符设备（Character Device）</td><td><code>c</code></td><td>按字符流顺序读写，不按块</td><td><code>/dev/null</code>、<code>/dev/tty</code></td></tr>
+          <tr><td>块设备（Block Device）</td><td><code>b</code></td><td>按固定大小的块随机读写</td><td><code>/dev/sda</code>、<code>/dev/sda1</code></td></tr>
+        </tbody>
+      </table>
+      <p>注意 <code>ls -l</code> 看设备节点时，原本显示文件大小的位置会出现<strong>两个数字</strong>（例如 <code>1, 3</code>），那是<strong>主设备号（Major Number）</strong>和<strong>次设备号（Minor Number）</strong>：主号告诉内核"找哪个驱动"，次号告诉驱动"是这一类里的第几个设备"。这才是设备节点真正记下的东西。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 900 230" width="100%" role="img" aria-label="设备节点通过主次设备号找到内核驱动，再操作设备本身">
+          <g font-family="sans-serif">
+            <rect x="30" y="20" width="840" height="190" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1.5"/>
+            <text x="450" y="48" font-size="14.5" font-weight="700" fill="#152238" text-anchor="middle">设备节点不是配置，而是一张写着号码的门牌</text>
+            <rect x="55" y="80" width="180" height="56" rx="8" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="145" y="103" font-size="14" fill="#134A60" text-anchor="middle" font-family="monospace">/dev/null</text>
+            <text x="145" y="123" font-size="11" fill="#4A5863" text-anchor="middle">设备节点（门牌）</text>
+            <rect x="265" y="80" width="180" height="56" rx="8" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="355" y="103" font-size="14" fill="#134A60" text-anchor="middle">主 1，次 3</text>
+            <text x="355" y="123" font-size="11" fill="#4A5863" text-anchor="middle">号码写在 inode 上</text>
+            <rect x="475" y="80" width="180" height="56" rx="8" fill="#FBEDE5" stroke="#B4552A" stroke-width="1"/>
+            <text x="565" y="103" font-size="14" fill="#B4552A" text-anchor="middle">内核驱动</text>
+            <text x="565" y="123" font-size="11" fill="#4A5863" text-anchor="middle">按号码找到处理者</text>
+            <rect x="685" y="80" width="160" height="56" rx="8" fill="#FBEDE5" stroke="#B4552A" stroke-width="1"/>
+            <text x="765" y="103" font-size="14" fill="#B4552A" text-anchor="middle">读写设备</text>
+            <text x="765" y="123" font-size="11" fill="#4A5863" text-anchor="middle">写入被丢弃</text>
+            <path d="M235 108 L263 108" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M445 108 L473 108" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M655 108 L683 108" fill="none" stroke="#B4552A" stroke-width="1.5"/>
+            <text x="450" y="178" font-size="12.5" fill="#4A5863" text-anchor="middle">程序只需 open / read / write，背后是谁由内核按号码查表决定</text>
+          </g>
+        </svg>
+        <figcaption>图 · 设备文件：文件名是门牌，inode 里存的是主、次设备号，真正干活的是驱动</figcaption>
+      </figure>
+      <p>拿三个虚拟设备亲手试一下，最容易建立直觉：</p>
+<pre><span class="k">ls</span> -l /dev/null /dev/zero                   <span class="c"> # 看类型：c 开头，后面是主、次设备号（不同机器可能略有差异）</span>
+<span class="k">echo</span> "会被丢掉" &gt; /dev/null                 <span class="c"> # 写进去就消失：/dev/null 是黑洞</span>
+<span class="k">head</span> -c 16 /dev/zero                        <span class="c"> # 读出 16 个空字节：/dev/zero 能源源不断产出 0</span>
+<span class="k">cat</span> /dev/urandom | <span class="k">head</span> -c 8 | <span class="k">od</span> -An -tx1  <span class="c"> # 取 8 字节随机数转成十六进制：<span class="acro">o</span>ctal <span class="acro">d</span>ump 八进制转储</span></pre>
+      <div class="callout good" data-ico="i">
+        <span class="lbl">读明白了什么</span>
+        <p><code>/dev/null</code> 是字符设备，写进去的内容被直接丢弃；<code>/dev/zero</code> 能不断读出 0；<code>/dev/urandom</code> 提供随机数。它们背后并没有一个"配置文件"在记这些行为，行为来自内核里对应的驱动程序。<strong>你写的是文件，动的是设备。</strong></p>
+      </div>
+      <div class="callout warn" data-ico="!">
+        <span class="lbl">别踩这个坑</span>
+        <p>设备节点不等于硬件本身。删掉 <code>/dev</code> 下的某个节点，通常只是暂时没了访问入口，硬件还在；现代 Linux 由 udev 在内存里自动重建这些节点。真正要改设备行为，去 <code>/etc</code> 改配置，不是去编辑 <code>/dev</code> 里的"文件"。</p>
+      </div>
+      <h4>跟着一条命令看：<code>write()</code> 怎么变成屏幕上的字</h4>
+      <p>上面说的是结论，这里把过程走一遍。敲 <code>echo hi &gt; /dev/tty</code>，看看"写文件"背后到底发生了什么：</p>
+      <ol>
+        <li><b>Shell 解析重定向。</b><code>&gt;</code> 不是 <code>echo</code> 的参数。Shell 先替你把 <code>/dev/tty</code> 打开，拿到一个文件描述符，再把 <code>echo</code> 的输出接过去。</li>
+        <li><b>内核查这个"文件"的 inode。</b>发现它是字符设备，主设备号 5、次设备号 0（数值以实际为准）。</li>
+        <li><b>内核按主号查驱动表。</b>主号 5 对应终端子系统，于是找到它的驱动程序。</li>
+        <li><b>内核调用驱动的写入函数。</b>把你给的 <code>hi</code> 和换行交给 tty 驱动——这一步和写普通文件调用的是同一个 <code>write()</code> 接口。</li>
+        <li><b>驱动把字符送到终端。</b>于是你眼前出现了 <code>hi</code>。</li>
+      </ol>
+      <p>关键在第 4 步：内核里每个"文件"都挂着一张<strong>操作函数表（file_operations）</strong>。普通文件的 <code>write</code> 指向"写数据块"，设备文件的 <code>write</code> 指向"驱动里的处理函数"。<strong>接口一样，实现不同</strong>——这就是"设备成了文件"的真正含义，也是你用同一套命令就能操控设备的原理。</p>
+      <p>再把两层分清楚：<strong>文件接口是"程序与内核之间"的统一入口</strong>，它只负责按号码把请求派给正确的驱动；<strong>把信息翻译成硬件能接受的形式、真正交付给硬件的是驱动</strong>。接口不直接碰硬件，驱动才碰。</p>
+      <p>最后破掉一个常见误解：<strong>别再把"文件"默认想成文本文件</strong>。普通文件偏<strong>记录</strong>——内容早就写进数据块，<code>read</code> 只是把它原样取出来；设备文件偏<strong>处理</strong>——对它的读写<strong>不只是单纯的存取</strong>：<code>read</code> 是让驱动<strong>现场生成</strong>结果，<code>write</code> 是让驱动执行一个动作。所以它不像一份安静存放的资料：读写它的请求要先进入内核，经过查 inode、按主设备号找到驱动、调用驱动函数这一道道处理，最后才由驱动去操作设备。</p>
+      <p><strong>注意："记录 / 处理"只是这里的对比说法，不是 Linux 的文件分类。</strong>Linux 按类型正式分为七类：<code>-</code> 普通文件、<code>d</code> 目录、<code>c</code> 字符设备、<code>b</code> 块设备、<code>l</code> 符号链接、<code>p</code> 管道、<code>s</code> 套接字；<code>ls -l</code> 每行开头的那个字符就是类型标记。</p>
+      <p>这七类若<strong>按作用</strong>换个角度看，也能归成两组（只是理解上的归纳，不是另一套分类）：一组偏<strong>记录</strong>——普通文件存数据、目录存名字清单、符号链接存一句路径，读的时候只是把存下的内容原样取出；另一组偏<strong>处理</strong>——字符设备、块设备、管道、套接字，它们本身不存你的数据，而是把请求交给驱动、把数据交给另一个进程或网络，读写的那一刻才现场产生结果或触发动作。</p>
+      <div class="callout warn" data-ico="!">
+        <span class="lbl">措辞要准</span>
+        <p>设备文件<strong>不是程序</strong>，它仍然是一个文件：有名字、有 inode、有权限。真正"活"的是它背后被触发的<strong>驱动代码</strong>。准确说法是：<b>设备文件是一个通往驱动的处理入口</b>——不过从入口进去后还要经过内核几道处理，最后才轮到驱动干活。</p>
+      </div>
+      <div class="callout good" data-ico="i">
+        <span class="lbl">一句话记住</span>
+        <p>你写的仍是"文件"，动的却是设备——决定权在内核那张函数表里，不在 <code>&gt;</code>。</p>
+      </div>
+
+      <h3>目录树（Directory Tree）：从 <code>/</code> 长出来的一棵树</h3>
+      <p>Linux 的文件不是平铺的，而是组织成一棵<strong>倒着长的树</strong>：树根是 <code>/</code>（读作"根目录"，root directory），所有目录和文件都挂在它下面。它和 Windows 最大的不同是——<strong>只有一棵树</strong>，没有 C 盘、D 盘那种并列盘符；即便插了好几块硬盘，也都被"接"到这棵树的某个位置上。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 680 330" role="img" aria-label="Linux 目录树从根目录斜杠长出，包含 etc home var dev 等常用目录">
+          <g font-family="sans-serif">
+            <rect x="30" y="24" width="620" height="282" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1.5"/>
+            <rect x="48" y="62" width="160" height="44" rx="8" fill="#1D6B8A"/>
+            <text x="128" y="83" font-size="17" fill="#FFFFFF" text-anchor="middle" font-family="monospace">/</text>
+            <text x="128" y="100" font-size="11" fill="#FFFFFF" text-anchor="middle">（根目录：整棵树的起点）</text>
+
+            <path d="M128 106 L128 116 L150 116" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M128 116 L545 116" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M300 116 L300 134" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M178 116 L178 134" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M420 116 L420 134" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+            <path d="M545 116 L545 134" fill="none" stroke="#1D6B8A" stroke-width="1.5"/>
+
+            <rect x="138" y="134" width="80" height="32" rx="7" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="178" y="148" font-size="14" fill="#134A60" text-anchor="middle" font-family="monospace">/etc</text>
+            <text x="178" y="163" font-size="11" fill="#4A5863" text-anchor="middle">（系统配置）</text>
+            <rect x="254" y="134" width="92" height="32" rx="7" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="300" y="148" font-size="14" fill="#134A60" text-anchor="middle" font-family="monospace">/home</text>
+            <text x="300" y="163" font-size="11" fill="#4A5863" text-anchor="middle">（用户家目录）</text>
+            <rect x="366" y="134" width="108" height="32" rx="7" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="420" y="148" font-size="14" fill="#134A60" text-anchor="middle" font-family="monospace">/var</text>
+            <text x="420" y="163" font-size="11" fill="#4A5863" text-anchor="middle">（日志、可变数据）</text>
+            <rect x="505" y="134" width="80" height="32" rx="7" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1"/>
+            <text x="545" y="148" font-size="14" fill="#134A60" text-anchor="middle" font-family="monospace">/dev</text>
+            <text x="545" y="163" font-size="11" fill="#4A5863" text-anchor="middle">（设备文件）</text>
+
+            <path d="M300 166 L300 202" fill="none" stroke="#B4552A" stroke-width="1.5"/>
+            <rect x="244" y="202" width="112" height="40" rx="7" fill="#FBEDE5" stroke="#B4552A" stroke-width="1"/>
+            <text x="300" y="219" font-size="13" fill="#B4552A" text-anchor="middle" font-family="monospace">/home/lg</text>
+            <text x="300" y="236" font-size="11" fill="#4A5863" text-anchor="middle">（你的家目录）</text>
+
+            <line x1="60" y1="252" x2="620" y2="252" stroke="#E6E1D6" stroke-width="1"/>
+            <text x="60" y="278" font-size="12.5" fill="#4A5863">不同颜色的分支可以是不同的分区，被"挂载"到这同一棵树上</text>
+          </g>
+        </svg>
+        <figcaption>图 · Linux 目录树：一个根，向下展开；你的家目录 /home/lg 是其中一支</figcaption>
+      </figure>
+
+      <p>几个你现在就该认识的顶级目录，看一眼有印象即可：</p>
+      <table>
+        <thead><tr><th style="width:22%">目录</th><th>放什么</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>根，一切从这里开始</td></tr>
+          <tr><td><code>/home</code></td><td>普通用户的家目录，你的东西在 <code>/home/lg</code></td></tr>
+          <tr><td><code>/root</code></td><td>管理员 root 的家目录</td></tr>
+          <tr><td><code>/etc</code></td><td>系统配置文件（改配置常来这里）</td></tr>
+          <tr><td><code>/var</code></td><td>会变化的数据，日志在 <code>/var/log</code></td></tr>
+          <tr><td><code>/dev</code></td><td>设备文件，"一切皆文件"的直观体现</td></tr>
+        </tbody>
+      </table>
+
+      <h3>路径（Path）：绝对路径与相对路径</h3>
+      <p>在一个树里定位文件，靠的是<strong>路径（Path）</strong>——用 <code>/</code> 把一路经过的目录串起来。它有两种写法，都要会：</p>
+      <pre><span class="k">cd</span> /var/log        <span class="c"> # 绝对路径：从根 / 开始写全，位置唯一、不会错</span>
+<span class="k">cd</span> ../etc          <span class="c"> # 相对路径：从"当前目录"出发，.. 是上一级</span>
+<span class="k">cd</span> ./subdir        <span class="c"> # . 表示当前目录，./ 常常可以省略</span>
+<span class="k">pwd</span>                <span class="c"> # 迷路时先敲它，打印当前所在的绝对路径</span></pre>
+      <p>区分要点：<strong>绝对路径以 <code>/</code> 开头</strong>，无论你现在在哪，它指向的位置都一样；<strong>相对路径不以 <code>/</code> 开头</strong>，它的含义随你当前所在目录而变。写脚本、配路径时优先用绝对路径，能避开"在哪个目录下执行"带来的歧义。</p>
+
+      <h3>挂载点（Mount Point）：把分区接到树上</h3>
+      <p>前面说 Linux 只有一棵树，那多块磁盘、多个分区怎么并进来？答案是<strong>挂载（mount）</strong>：把一个分区"接到"树上的某个目录，这个目录就叫<strong>挂载点（Mount Point）</strong>。你从这个目录往里走，实际就走进了另一块存储空间——但表面上毫无接缝，还是同一棵树。</p>
+      <p>用 <code>df -h</code>（<span class="acro">d</span>isk <span class="acro">f</span>ree） 能看清这件事，最后一列 <code>Mounted on</code> 就是挂载点：</p>
+      <pre><span class="k">df</span> -h              <span class="c"> # 列出各文件系统（-h=human-readable 易读单位）</span>
+<span class="c"># Filesystem      Size  Used Avail Use% Mounted on</span>
+<span class="c"># /dev/mapper/...  50G   12G   38G  24% /</span>
+<span class="c"># /dev/sda1       1.0G  200M  800M  20% /boot</span></pre>
+      <p>这里 <code>/</code> 是根分区，<code>/boot</code> 是单独划出来的引导分区——它们看着是树上的两个目录，实际上来自不同的存储区域。openEuler 从 21.03 起<strong>默认文件系统是 XFS</strong>（不是老牌的 ext4），安装时还可以按需要把 <code>/home</code>、<code>/var</code> 等单独分区。<strong>日常不用手动挂载</strong>，装系统时已经安排好了；这里理解"分区被接到树上"这个概念就够。</p>
+      <div class="callout good" data-ico="🔍">
+        <span class="lbl">看清文件系统的常用命令</span>
+        <p><code>df -h</code> 看各分区用了多少、挂在哪；<code>df -hT</code> 多一列 <code>Type</code> 能看到文件系统类型（如 xfs、ext4）；<code>du -sh 目录</code>（<span class="acro">d</span>isk <span class="acro">u</span>sage） 看某个目录实际占多大。记住分工：<code>df</code> 按<strong>分区</strong>统计，<code>du</code> 按<strong>目录</strong>统计——这条在第 04 节"磁盘与查找"还会用到。</p>
+      </div>
+    </section>
+
+    <!-- 目录导航 -->
+    <section id="navigate">
+      <h2><span class="num">02 / NAVIGATE</span>目录导航：来去自如</h2>
+      <div class="sec-rule"></div>
+      <h3>先认清一个地方：家目录（Home Directory）</h3>
+      <p>在学怎么"走"之前，先认识一个你几乎每次都会回到的地方——<strong>家目录（Home Directory）</strong>。Linux 是多用户系统，每个用户都有一个属于自己的私人目录，你的文档、下载，还有那些以 <code>.</code> 开头的隐藏配置，默认都放在这里。</p>
+      <p>家目录有两套叫法，你要能对上号：一是<strong>真实路径</strong>——普通用户是 <code>/home/用户名</code>，你的账号 <code>lg</code> 对应 <code>/home/lg</code>，管理员 <code>root</code> 的家是 <code>/root</code>；二是<strong>缩写 <code>~</code></strong>——波浪号就是家目录的快捷写法，所以 <code>cd ~</code> 等于"去我家"。Shell 里还有个环境变量 <code>$HOME</code> 也指向它，敲 <code>echo $HOME</code> 就会打印出 <code>/home/lg</code>。</p>
+      <div class="callout good" data-ico="🏠">
+        <span class="lbl">和你眼前的界面对上</span>
+        <p>你用 FinalShell 以 <code>lg</code> 登录成功后，命令行和下方 SFTP 面板默认就停在家目录 <code>/home/lg</code>——这就是"家"的直观感受。不管待会儿钻进多深的目录，敲一下 <code>cd</code> 或 <code>cd ~</code> 都能瞬间回家。</p>
+      </div>
+      <p>认清了"家"，下面这几条命令就能在目录树里走遍全系统：</p>
+      <pre><span class="k">pwd</span>            <span class="c">   # print working directory：我在哪</span>
+<span class="k">cd</span> /etc          <span class="c"> # change directory：去 /etc</span>
+<span class="k">cd</span>               <span class="c"> # 不带参数：等同于 cd ~，直接回家目录</span>
+<span class="k">cd</span> ~             <span class="c"> # 回家目录（lg 的家是 /home/lg）</span>
+<span class="k">cd</span> ..            <span class="c"> # 回到上一级</span>
+<span class="k">cd</span> -             <span class="c"> # 回到上一次所在的目录，非常省事</span>
+<span class="k">ls</span>               <span class="c"> # 列出当前目录有什么（list 的缩写）</span></pre>
+      <p>注意 <code>cd</code> 后面可以什么都不跟——单独敲一个 <code>cd</code> 回车，就会回到你的家目录，效果和 <code>cd ~</code> 完全一样（Shell 把家目录作为默认目标）。这是最常用的"偷懒"写法，尤其在深层目录里迷路时，一条 <code>cd</code> 就能瞬间回家。</p>
+      <h4 style="font-size:16px;margin:24px 0 8px;color:var(--brand-deep)">cd 的两个专门提醒</h4>
+      <div class="callout good" data-ico="🚀">
+        <span class="lbl">提醒一：从一个深目录，可以一步跳到另一个完全不同的深目录</span>
+        <p>很多人以为从一个深目录去另一个深目录，得先一层层退到"共同目录"再进去。其实不用——<code>cd</code> 的参数是<strong>目标地址</strong>，不是"移动步骤"。以 <code>/</code> 开头的绝对路径从根目录直接定位，跟你现在在哪毫无关系。下面几条用的都是系统默认就有的目录，可以直接敲：</p>
+        <pre><span class="k">cd</span> /etc/systemd/system    <span class="c"># 一步跳到 /etc 下的深目录（系统默认就有）</span>
+<span class="k">cd</span> /var/log               <span class="c"># 再一步跳到完全不同的 /var 下（默认就有）</span>
+<span class="k">cd</span> -                      <span class="c"># 在刚去过的两个目录间来回切</span></pre>
+        <p>长路径不必手敲全：敲到一半按 <span class="keycap">Tab</span> 补全，有歧义就连按两下看候选；记不清时用 <span class="keycap">Ctrl</span>+<span class="keycap">R</span> 搜回以前敲成功过的那条（见<a class="xref" href="第03章_命令行工具与工作环境.html">第三章</a>）。</p>
+      </div>
+      <div class="callout warn" data-ico="🚧">
+        <span class="lbl">提醒二：不是所有目录都能 cd 进去</span>
+        <p>能不能进去看两道关：<strong>路径写得对不对</strong>，以及<strong>从根到目标的每一层是否都允许你穿越</strong>。目录的 <code>x</code> 位是"穿越权"——没有它，就算看得见名字也过不去；而且中间任意一层挡住都进不去，哪怕目标目录本身权限是 777。</p>
+        <table>
+          <thead><tr><th style="width:38%">你看到的报错</th><th>最可能的原因</th></tr></thead>
+          <tbody>
+            <tr><td><code>Permission denied</code></td><td>目标目录、或路径上某一层没有 <code>x</code> 权</td></tr>
+            <tr><td><code>No such file or directory</code></td><td>路径拼错、目录被删，或软链接指向的目标没了</td></tr>
+            <tr><td><code>Not a directory</code></td><td><code>cd</code> 过去的是个文件而非目录，如 <code>cd /etc/passwd</code></td></tr>
+          </tbody>
+        </table>
+        <p>逐层查权限可用 <code>namei -l /etc/systemd/system</code>（name to inode，把路径逐层列出来；这条默认就能敲），一眼看出是哪一层挡住。<code>cd</code> 失败不会破坏任何东西，你会留在原目录，用 <code>pwd</code> 确认即可。另外 <strong>root 会绕过多数权限检查</strong>，所以用普通账号 <code>lg</code> 练习才看得到真实效果——这正是教程一直建议用普通账号的原因。</p>
+      </div>
+      <p>其中 <code>ls</code> 是用得最多的一条，值得单独讲透——下一小节专门说它。</p>
+      <div class="callout" data-ico="🔗">
+        <span class="lbl">和图形界面对照</span>
+        <p>每 <code>cd</code> 到一个目录，FinalShell 下方 SFTP 面板的目录树会跟着跳到同一位置。命令行里 <code>ls -l</code> 看到的，就是面板里那一列列的权限、大小、属主。多对照几次，两段记忆就焊在一起了。</p>
+      </div>
+
+      <h3><code>ls</code>：看清目录里到底有什么</h3>
+      <p><code>ls</code>（<span class="acro">l</span>i<span class="acro">s</span>t）是 Linux 用得最多的一条命令——list，把目录里的东西列出来。裸敲一个 <code>ls</code> 只给名字，真正的信息都在参数里。先把最常用的几个参数拿下：</p>
+      <table>
+        <thead><tr><th style="width:22%">参数</th><th>全称</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>-l</code></td><td>long</td><td>长格式：权限、硬链接数、属主、属组、大小、时间全列出来</td></tr>
+          <tr><td><code>-a</code></td><td>all</td><td>显示隐藏文件（以 <code>.</code> 开头的那些）</td></tr>
+          <tr><td><code>-h</code></td><td>human-readable</td><td>大小用人可读单位（4K、2M），配合 -l 用</td></tr>
+          <tr><td><code>-t</code></td><td>time</td><td>按修改时间排序，最新的在前</td></tr>
+          <tr><td><code>-r</code></td><td>reverse</td><td>反转排序（配合 -t 就是最旧的在前）</td></tr>
+          <tr><td><code>-R</code></td><td>recursive</td><td>递归列出子目录里的内容</td></tr>
+          <tr><td><code>-d</code></td><td>directory</td><td>列目录本身，而不是它里面的内容</td></tr>
+        </tbody>
+      </table>
+      <p>参数可以叠着用，几个天天敲的组合值得直接记成肌肉记忆：</p>
+      <pre><span class="k">ls</span>          <span class="c"># 只看名字，最简</span>
+<span class="k">ls</span> -l       <span class="c"># 长格式：权限、属主、大小都在这一列</span>
+<span class="k">ls</span> -lh      <span class="c"># 长格式 + 人可读大小（4K、2M）</span>
+<span class="k">ls</span> -la      <span class="c"># 长格式 + 隐藏文件，家目录里最常用</span>
+<span class="k">ls</span> -lht     <span class="c"># 长格式 + 人可读 + 按时间排序，找最新文件</span>
+<span class="k">ls</span> -ld /etc <span class="c"># 只看 /etc 这个目录本身的信息</span></pre>
+      <p>你现在用的 <code>ll</code> 别名，本质就是 <code>ls -alF</code>（<span class="acro">l</span>i<span class="acro">s</span>t）的封装——所以敲 <code>ll</code> 看到的长格式，正是上面这些参数的组合效果。</p>
+
+      <h4 style="font-size:16px;margin:24px 0 8px;color:var(--brand-deep)">重点：<code>ls -l</code> 那一长行怎么读</h4>
+      <p>很多人敲了几年 <code>ls -l</code>，还是没把那一长串看明白。它其实是一列列固定的信息，认一次就通了：</p>
+      <figure class="figure">
+  <svg viewBox="0 0 900 292" width="100%" role="img" aria-label="ls -l 一行输出的八个字段，用颜色与下方卡片一一对应">
+    <title>ls -l 一行输出的字段标注</title>
+    <desc>顶部命令行按字段着色，下方八张同色卡片逐一说明文件类型、权限位、硬链接数、属主、属组、大小、修改时间、文件名。</desc>
+    <g font-family="sans-serif">
+      <rect x="18" y="16" width="864" height="264" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1.5"/>
+      <rect x="34" y="30" width="832" height="42" rx="9" fill="#12212B"/>
+      <text x="48" y="56" font-size="15" font-family="monospace">
+        <tspan fill="#F0A868" font-weight="700">-</tspan>
+        <tspan fill="#5CC8E8" font-weight="700">rw-r--r--</tspan>
+        <tspan fill="#DCE7EA">. </tspan>
+        <tspan fill="#F0A868" font-weight="700">1</tspan>
+        <tspan fill="#DCE7EA"> </tspan>
+        <tspan fill="#5CC8E8" font-weight="700">lg</tspan>
+        <tspan fill="#DCE7EA"> </tspan>
+        <tspan fill="#F0A868" font-weight="700">lg</tspan>
+        <tspan fill="#DCE7EA"> </tspan>
+        <tspan fill="#5CC8E8" font-weight="700">4096</tspan>
+        <tspan fill="#DCE7EA"> </tspan>
+        <tspan fill="#F0A868" font-weight="700">Dec 15 10:30</tspan>
+        <tspan fill="#DCE7EA"> </tspan>
+        <tspan fill="#5CC8E8" font-weight="700">notes.txt</tspan>
+      </text>
+      <rect x="40" y="90" width="196" height="58" rx="10" fill="#FBEDE5" stroke="#B4552A" stroke-width="1.4"/>
+      <text x="138" y="113" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#B4552A">-</text>
+      <text x="138" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">文件类型</text>
+      <text x="138" y="144" text-anchor="middle" font-size="10.2" fill="#4A5863">- 普通文件 / d 目录 / l 软链接</text>
+      <rect x="252" y="90" width="196" height="58" rx="10" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.4"/>
+      <text x="350" y="113" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#1D6B8A">rw-r--r--</text>
+      <text x="350" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">权限位（9 位）</text>
+      <text x="350" y="144" text-anchor="middle" font-size="10.2" fill="#4A5863">属主 / 属组 / 其他人 各 3 位</text>
+      <rect x="464" y="90" width="196" height="58" rx="10" fill="#FBEDE5" stroke="#B4552A" stroke-width="1.4"/>
+      <text x="562" y="113" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#B4552A">1</text>
+      <text x="562" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">硬链接数</text>
+      <text x="562" y="144" text-anchor="middle" font-size="10.2" fill="#4A5863">普通文件通常是 1</text>
+      <rect x="676" y="90" width="196" height="58" rx="10" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.4"/>
+      <text x="774" y="113" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#1D6B8A">lg</text>
+      <text x="774" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">属主</text>
+      <text x="774" y="144" text-anchor="middle" font-size="10.2" fill="#4A5863">文件属于哪个用户</text>
+      <rect x="40" y="162" width="196" height="58" rx="10" fill="#FBEDE5" stroke="#B4552A" stroke-width="1.4"/>
+      <text x="138" y="185" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#B4552A">lg</text>
+      <text x="138" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">属组</text>
+      <text x="138" y="216" text-anchor="middle" font-size="10.2" fill="#4A5863">文件属于哪个组</text>
+      <rect x="252" y="162" width="196" height="58" rx="10" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.4"/>
+      <text x="350" y="185" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#1D6B8A">4096</text>
+      <text x="350" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">大小（字节）</text>
+      <text x="350" y="216" text-anchor="middle" font-size="10.2" fill="#4A5863">加 -h 显示成 4K、2M</text>
+      <rect x="464" y="162" width="196" height="58" rx="10" fill="#FBEDE5" stroke="#B4552A" stroke-width="1.4"/>
+      <text x="562" y="185" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#B4552A">Dec 15 10:30</text>
+      <text x="562" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">修改时间</text>
+      <text x="562" y="216" text-anchor="middle" font-size="10.2" fill="#4A5863">最后一次改动的时间</text>
+      <rect x="676" y="162" width="196" height="58" rx="10" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.4"/>
+      <text x="774" y="185" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#1D6B8A">notes.txt</text>
+      <text x="774" y="204" text-anchor="middle" font-size="12.5" font-weight="700" fill="#152238">文件名</text>
+      <text x="774" y="216" text-anchor="middle" font-size="10.2" fill="#4A5863">隐藏文件要 -a 才看见</text>
+      <!-- 权限位后 . 的含义 -->
+      <rect x="40" y="232" width="820" height="38" rx="9" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1"/>
+      <text x="450" y="256" text-anchor="middle" font-size="12" fill="#4A5863">权限位后的 <tspan font-family="monospace" font-weight="700" fill="#B4552A">.</tspan> / <tspan font-family="monospace" font-weight="700" fill="#B4552A">+</tspan> 是附加标记位，含义见下方"权限位后面的 . 和 +"一节</text>
+    </g>
+  </svg>
+  <figcaption>图 · <code>ls -l</code> 一行输出的八个字段：颜色与下方卡片一一对应</figcaption>
+</figure>
+      <p>逐列拆开说：</p>
+      <ul class="steps">
+        <li><b>第 1 列首字符：文件类型</b><span><code>-</code> 是普通文件，<code>d</code> 是目录，<code>l</code> 是软链接。后面 9 个字符 <code>rw-r--r--</code> 就是权限位；紧贴权限位后面那个 <code>.</code> 是另一个独立的标记位，下面"<a class="xref" href="#mode-extra">权限位后面的 . 和 +</a>"专门讲。权限位本身的详细读法见"<a class="xref" href="#perm">权限核心</a>"一节。</span></li>
+        <li><b>第 2 列：硬链接数</b><span>普通文件通常是 1，目录至少是 2（自身与里面的 <code>.</code>）。软硬链接与 inode 见后面"<a class="xref" href="#link">软硬链接</a>"一节。</span></li>
+        <li><b>第 3、4 列：属主与属组</b><span>这里是 <code>lg lg</code>，意思是文件属于用户 lg、属于组 lg。谁拥有它、谁能用它，决定了权限判定。</span></li>
+        <li><b>第 5 列：大小（字节）</b><span>加 <code>-h</code> 就变成 4K、2M 这种好看的单位。</span></li>
+        <li><b>第 6 列：修改时间</b><span>最后一次改动的时间；配合 <code>-t</code> 排序，最新的排最前。</span></li>
+        <li><b>最后一列：文件名</b><span>隐藏文件要用 <code>-a</code> 才看得见。</span></li>
+      </ul>
+      <div class="callout good" data-ico="🖼️">
+        <span class="lbl">和 FinalShell 的 SFTP 面板一一对照</span>
+        <p>你现在敲 <code>ls -l</code> 看到的权限、大小、属主、时间，正是 FinalShell 下方 SFTP 文件面板里那一列列显示的东西——面板只是把 <code>ls -l</code> 的结果画成了图形。两边对照着看一次，以后在终端里也能"看见"那一列列。</p>
+      </div>
+      <div class="callout warn" data-ico="⚠️">
+        <span class="lbl">两个常见误会</span>
+        <p>① <code>ls</code> 默认不显示以 <code>.</code> 开头的隐藏文件，配置（如 <code>.bashrc</code>）都藏在这里，要 <code>ls -a</code> 才看得见；② <code>ls</code> 看到的是"文件名"，不等于文件内容——想看内容要用下面讲的 <code>cat</code>/<code>head</code>/<code>tail</code>。</p>
+      </div>
+
+      <h4 id="mode-extra" style="font-size:16px;margin:24px 0 8px;color:var(--brand-deep)">权限位后面的 <code>.</code> 和 <code>+</code>：第 11 个字符</h4>
+      <p>先看清楚这个字符<strong>在哪个位置</strong>。权限栏一共 <code>1 + 9 + 1</code> 三段：第 1 个字符是文件类型（如 <code>-</code>），第 2～10 个字符是那 9 位权限（如 <code>rw-r--r--</code>），紧跟其后的第 11 个字符就是这个附加标记位。拿 <code>-rw-r--r--.</code> 来说，最后的 <code>.</code> 就是它。</p>
+      <p>第 11 个字符不是权限，而是 GNU <code>ls</code> 用来提示"<strong>这文件有没有额外的访问控制手段</strong>"的一个标记。它只有三种情况：</p>
+      <table>
+        <thead><tr><th style="width:16%">这个字符</th><th>含义</th><th>常见吗</th></tr></thead>
+        <tbody>
+          <tr><td><code>（空格）</code></td><td>没有额外手段，就是最普通的 rwx 权限</td><td>你在自己家目录新建的文件多是这样</td></tr>
+          <tr><td><code>.</code></td><td>文件带有 <b>SELinux 安全上下文</b>，但没有别的额外手段</td><td>openEuler 默认开启 SELinux，系统自带文件常见</td></tr>
+          <tr><td><code>+</code></td><td>设有 <b>ACL</b>（访问控制列表）等额外手段；若有 ACL，即便也有 SELinux 上下文，也显示 <code>+</code>（<code>+</code> 优先于 <code>.</code>）</td><td>手动设过 ACL 的文件才会出现</td></tr>
+        </tbody>
+      </table>
+      <p>两个词简单说清楚，你就知道它们在讲什么了：</p>
+      <ul class="steps">
+        <li><b>SELinux 安全上下文是什么</b><span>SELinux（Security-Enhanced Linux，安全增强 Linux）是内核的一套强制访问控制机制：它给每个文件、每个进程都贴一张"安全标签"，再规定哪类进程能碰哪类文件，比 rwx 更严一层。<code>.</code> 只是告诉你"这文件贴了标签"，标签的内容要用 <code>ls -Z</code> 才看得到。</span></li>
+        <li><b>ACL 是什么</b><span>ACL（Access Control List，访问控制列表）用来给<strong>指定的某个用户或组</strong>单独开权限——rwx 只能分"属主 / 属组 / 其他人"三类，ACL 能细化到个人。设过之后 <code>getfacl</code> 能看到那份名单，权限位末尾也会从 <code>.</code> 或空格变成 <code>+</code>。</span></li>
+      </ul>
+      <pre><span class="k">ls</span> -lZ /etc/passwd       <span class="c"># 同时看权限位和安全上下文（-Z=context 安全上下文）</span>
+<span class="k">getfacl</span> /etc/passwd      <span class="c"># 查看 ACL 名单（没有 ACL 时也能看，只是没额外条目）</span></pre>
+      <div class="callout good" data-ico="✓">
+        <span class="lbl">日常怎么对待它</span>
+        <p>看到 <code>.</code> 不用紧张：它不代表文件被加了锁，也不影响你怎么读那 9 位权限——<strong>判权限仍然只看 rwx 那三位一栏</strong>。openEuler 上系统文件带 <code>.</code> 是常态，了解即可；只有当你确实要排查权限、且看到 <code>+</code> 时，才需要用 <code>getfacl</code> 去看那份额外名单。</p>
+      </div>
+    </section>
+
+    <!-- 文件操作 -->
+    <section id="ops">
+      <h2><span class="num">03 / OPS</span>文件操作：增删改移</h2>
+      <div class="sec-rule"></div>
+      <pre><span class="k">mkdir</span> -p a/b/c     <span class="c">  # 建目录；-p=parents（父目录）：连中间层一起建、已存在也不报错</span>
+<span class="k">touch</span> file.txt      <span class="c"> # 建空文件（或更新已有文件的时间戳）</span>
+<span class="k">cp</span> -r src dst       <span class="c"> # 复制；-r=recursive（递归）：递归复制整个目录</span>
+<span class="k">mv</span> old new         <span class="c">  # 移动，也可用来重命名</span>
+<span class="k">rm</span> -rf dir          <span class="c"> # 强制递归删除（-r=recursive 递归，-f=force 强制）——用前务必确认路径！</span></pre>
+      <div class="callout warn" data-ico="🚨">
+        <span class="lbl"><code>rm -rf</code>（<span class="acro">r</span>e<span class="acro">m</span>ove） 是本章最该小心的一条</span>
+        <p>它不会进回收站，也没有"撤销"。执行前做两件事：① 先用 <code>pwd</code>（<span class="acro">p</span>rint <span class="acro">w</span>orking <span class="acro">d</span>irectory） 确认自己在哪；② 把要删的路径用 <code>ls -d</code> 打出来看一眼。<strong>尤其不要在变量为空时拼路径</strong>——<code>rm -rf $DIR/*</code> 在 <code>DIR</code> 为空时会变成 <code>rm -rf /*</code>。规划里的故障注入专门考这一点：在错误路径上执行删除前，你要能停下来确认。</p>
+      </div>
+      <div class="callout" data-ico="🗑️">
+        <span class="lbl">为什么 <code>rm</code> 这么危险：Linux 没有回收站这回事</span>
+        <p>从 Windows 转过来的人常以为删文件等于"丢进回收站，随时能捡回来"。<strong>在 Linux 的命令行里不是这样。</strong>内核层面根本没有回收站这个概念——<code>rm</code> 底层调用 <code>unlink()</code>，直接把文件的目录项摘掉，文件立刻从目录树上消失，没有中转站，也没有"撤销"。删除后数据块其实还留在磁盘上，直到被新数据覆盖前，理论上能用 <code>extundelete</code>（<span class="acro">ext</span> <span class="acro">undelete</span>）、<code>photorec</code>（<span class="acro">photo</span> <span class="acro">rec</span>） 之类工具抢救，但那是"残留数据"，不是回收站，恢复率没保障、不能依赖。</p>
+        <p><strong>那图形界面的回收站是哪来的？</strong>那是 GNOME、KDE 这类<strong>桌面环境</strong>在应用层提供的机制，遵循 freedesktop.org 的 Trash 规范：在文件管理器里按 Delete 或"移到回收站"，文件被挪到 <code>~/.local/share/Trash/</code>（<code>files/</code> 存内容，<code>info/</code> 存原路径和删除时间），可以一键还原或清空；而 <code>Shift+Delete</code> 是永久删除，绕过回收站。<strong>注意它是桌面环境的功能，不是 Linux 系统本身的。</strong></p>
+        <p>所以判断标准很简单：<strong>凡是通过命令行 <code>rm</code> 删的，都不进回收站。</strong>你现在用 FinalShell 通过 SSH 连的是纯命令行 openEuler，没有图形桌面，对你来说就是——删了就是删了，没有任何回收站兜底。命令行若想留后路，可以主动走工具：<code>gio trash 文件</code>（<span class="acro">g</span>io）（GNOME 环境）或装 <code>trash-cli</code>（<span class="acro">trash</span> <span class="acro">cli</span>） 后用 <code>trash-put</code>，它们会把文件送进回收站——但这是额外工具，<code>rm</code> 默认不会帮你做。这正是上面反复强调"删前先 <code>pwd</code>、先 <code>ls -d</code> 看一眼"的原因。</p>
+      </div>
+      <p><code>cp</code>（<span class="acro">c</span>o<span class="acro">p</span>y） 和 <code>mv</code>（<span class="acro">m</span>o<span class="acro">v</span>e） 覆盖已有文件前默认会提示（视别名而定）。稳妥的做法是给 <code>cp</code> 加 <code>-i</code>（覆盖前询问），养成"慢一点"的习惯。</p>
+    </section>
+
+    <!-- 查看文件内容 -->
+    <section id="viewfile">
+      <h2><span class="num">04 / VIEW</span>查看文件内容：cat、head、tail</h2>
+      <div class="sec-rule"></div>
+      <p><code>ls</code> 让你看清"有什么"，要看"里面写了什么"，靠这三条命令。它们天天用，却常被新手忽略——这里一次讲清。</p>
+      <pre><span class="k">cat</span> notes.txt             <span class="c"># 一次把整个文件打印到屏幕（concatenate 连接并输出）</span>
+<span class="k">head</span> notes.txt            <span class="c"># 默认看前 10 行（head 头）</span>
+<span class="k">head</span> -n 5 notes.txt       <span class="c"># 指定看前 5 行（-n=number 行数）</span>
+<span class="k">tail</span> notes.txt            <span class="c"># 默认看后 10 行（tail 尾）</span>
+<span class="k">tail</span> -f /var/log/messages <span class="c"># 实时追着看新增内容，看日志的神器（-f=follow 跟随）</span></pre>
+      <p><code>cat</code>（<span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate） 本义是"连接"，最常用的用法就是把一个文件的全部内容倒到屏幕上。文件很长时别直接 <code>cat</code>——满屏刷过去看不清，这时用 <code>head</code> 看开头、<code>tail</code> 看结尾。</p>
+      <div class="callout good" data-ico="📜">
+        <span class="lbl">tail -f：盯日志就在等这一条</span>
+        <p><code>tail -f 日志文件</code> 会停在那里，文件每新增一行就立刻显示出来——排查服务故障时"一边操作一边看日志"全靠它。按 <span class="keycap">Ctrl</span>+<span class="keycap">C</span> 退出（这个快捷键在<a class="xref" href="第03章_命令行工具与工作环境.html">第三章</a>讲过）。</p>
+      </div>
+      <p>要看带行号、或分屏翻页的长文件，还有 <code>nl</code>（带行号）和 <code>less</code>（分页，按 q 退出）——用到再查即可，先把上面三条练熟。</p>
+      <div class="callout" data-ico="🔗">
+        <span class="lbl">和后面章节的分工</span>
+        <p>这里只是"整个看、看头尾"。按条件筛行用 <code>grep</code>（<a class="xref" href="第07章_脚本与定时.html">第七章</a>），按列切字段用 <code>awk</code>（<a class="xref" href="第08章_进阶命令行.html">第八章</a>）——各章各司其职，别混。</p>
+      </div>
+    </section>
+
+    <!-- 磁盘与查找 -->
+    <section id="disk">
+      <h2><span class="num">05 / DISK</span>磁盘占用与文件查找</h2>
+      <div class="sec-rule"></div>
+      <h3>磁盘还剩多少：<code>df</code> 与 <code>du</code></h3>
+      <pre><span class="k">df</span> -h             <span class="c">    # 各分区的使用情况（-h=human-readable 易读单位）</span>
+<span class="k">du</span> -sh /var/log     <span class="c">  # 某个目录总共多大（-s=summarize 汇总，-h=human-readable 易读）</span>
+<span class="k">du</span> -sh * | <span class="k">sort</span> -h   <span class="c"> # 当前目录下各项按大小排序（du -s=summarize 汇总，-h=human-readable 易读）——找"空间黑洞"的利器</span></pre>
+      <p><code>df</code> 看的是<strong>分区</strong>（"哪个盘满了"），<code>du</code> 看的是<strong>目录/文件</strong>（"谁占的地方"）。磁盘告警时，先用 <code>df -h</code> 确认哪个分区满了，再用 <code>du</code> 一层层往下钻，找出具体的大目录。这条链路在<a class="xref" href="第07章_脚本与定时.html">模块 5</a> 写磁盘告警脚本时还会用到。</p>
+
+      <h3>找文件：<code>find</code></h3>
+      <pre><span class="k">find</span> /home -name <span class="s">"*.log"</span>                      <span class="c"># 按名字找（-name 按文件名）</span>
+<span class="k">find</span> / -size +100M                            <span class="c"># 找大于 100M 的文件（-size 按文件大小）</span>
+<span class="k">find</span> /tmp -mtime +7                           <span class="c"># 找 7 天前修改过的文件（-mtime 按修改时间；清理临时文件常用）</span>
+<span class="k">find</span> /var/log -name <span class="s">"*.log"</span> -mtime +7 -delete <span class="c"># 找到并删除（-delete 直接删除）</span></pre>
+      <p><code>find</code> 参数很多，但你日常真正用到的就是这三样：<code>-name</code>（按名）、<code>-size</code>（按大小）、<code>-mtime</code>（按时间）。把这几个组合起来，就能完成规划里"定位大文件与旧文件"的实操任务。其余参数用到时查 <code>man find</code>（<span class="acro">man</span>ual）——你<a class="xref" href="第03章_命令行工具与工作环境.html">上一章</a>已经会了。</p>
+      <div class="callout good" data-ico="🔍">
+        <span class="lbl">一条实用链路</span>
+        <p><code>df -h</code> 发现分区快满 → <code>du -sh *</code> 找到大目录 → 进去再用 <code>du -sh *</code> 层层缩小范围 → <code>find ... -size +100M</code> 揪出具体文件。这就是"现象 → 定位 → 验证"在空间问题上的应用。</p>
+      </div>
+    </section>
+
+    <!-- 用户与组 -->
+    <section id="user">
+      <h2><span class="num">06 / USER</span>用户与用户组：权限的上游</h2>
+      <div class="sec-rule"></div>
+      <p>权限不是凭空来的——它挂在"用户"和"组"身上。先认清自己，再理解属主，权限链条才能闭环。</p>
+      <pre><span class="k">whoami</span>        <span class="c">   # 我是谁</span>
+<span class="k">id</span>            <span class="c">   # 我的 UID、GID 和所属的所有组</span>
+<span class="k">groups</span>         <span class="c">  # 我在哪些组里</span>
+<span class="k">sudo</span> &lt;某条命令&gt; <span class="c"> # 以管理员身份执行它；把尖括号里换成真实命令，如 sudo dnf update</span>
+<span class="k">su</span> - root       <span class="c"> # 切换到 root（需要密码）；- = --login，模拟完整登录环境</span></pre>
+      <p>你的日常账号是 <code>lg</code>，家目录 <code>/home/lg</code>——记住这一点，看 <code>ls -l</code> 的输出时才知道"属主 lg"意味着什么。需要装软件、改系统配置时用 <code>sudo</code>（<span class="acro">s</span>ubstitute <span class="acro">u</span>ser an<span class="acro">d</span> d<span class="acro">o</span>），平时不要一直用 root 操作，这是安全习惯。</p>
+      <h4 id="id-groups" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)"><code>id</code> 与 <code>groups</code>：都能回答"我在哪些组里"，但一个偏数字、一个偏名字</h4>
+      <p><code>id</code>（<span class="acro">i</span><span class="acro">d</span>entity，身份）和 <code>groups</code> 都能报出你所在的组，所以你觉得"好像都能返回组"是对的。但你注意到的输出差别也确实存在：<code>id</code> 以<strong>数字编号</strong>为主、括号里补上名字；<code>groups</code> 干脆<strong>只列名字</strong>。两者说的是同一件事，只是详略不同——下面例子里的数字（如 <code>1000</code>）每台机器都不一样，看格式就行。</p>
+      <table>
+        <thead><tr><th>命令</th><th>默认输出示例</th><th>怎么读</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td><code>uid=1000(lg) gid=1000(lg) groups=1000(lg),10(wheel)</code></td><td>数字在前、括号里是名字；依次是 UID、主组 GID、所有组</td></tr>
+          <tr><td><code>groups</code></td><td><code>lg wheel</code></td><td>只给组名，空格分隔；第一个是主组</td></tr>
+        </tbody>
+      </table>
+      <p>如果你想要"纯数字"或"纯名字"，<code>id</code> 有一组开关可以精确控制：<code>-u</code>（user，用户）取 UID、<code>-g</code>（group，主组）取 GID、<code>-G</code>（groups，所有组）取全部组；再配一个 <code>-n</code>（name，名字），就把数字换成名字。几种写法对照着看：</p>
+<pre><span class="k">id</span>      <span class="c"># 数字+括号名字：uid=1000(lg) gid=1000(lg) groups=...</span>
+<span class="k">id</span> -u   <span class="c"># 纯 UID 数字，如 1000（-u=user 用户）</span>
+<span class="k">id</span> -un  <span class="c"># 纯 UID 名字，如 lg（-n=name 名字，把数字换成名字）</span>
+<span class="k">id</span> -g   <span class="c"># 纯主组 GID 数字（-g=group 主组）</span>
+<span class="k">id</span> -G   <span class="c"># 所有组的 GID 数字，空格分隔（-G=groups 所有组）</span>
+<span class="k">id</span> -Gn  <span class="c"># 所有组的名字，空格分隔</span>
+<span class="k">groups</span>  <span class="c"># 只列组名，第一个是主组</span></pre>
+      <div class="callout" data-ico="💡">
+        <span class="lbl">怎么记</span>
+        <p>平时只想确认"我在哪个组"，敲 <code>groups</code> 最省事；写脚本要拿数字 ID 时才用 <code>id -u</code> / <code>id -g</code>。两者不矛盾，按需要挑一个用即可。</p>
+      </div>
+      <p>想彻底弄明白属主属组是怎么来的、权限判定为什么只认一栏，见文末 <a href="#appendixB">附件 B · 属主属组详解</a>。</p>
+      <p>管理用户和组的命令（<code>useradd</code>（<span class="acro">user</span> <span class="acro">add</span>）、<code>usermod</code>（<span class="acro">user</span> <span class="acro">mod</span>）、<code>groupadd</code>（<span class="acro">group</span> <span class="acro">add</span>）、<code>passwd</code>）规划里要求会基本使用：建一个用户、加进指定组、设置密码，能跑通这条链路即可。这些命令参数不少，但你先用最简形式做一遍，细节留到实际要用时查手册。</p>
+    </section>
+
+    <!-- 权限核心 -->
+    <section id="perm">
+      <h2><span class="num">07 / PERM</span>权限核心：读懂并改对 rwx</h2>
+      <div class="sec-rule"></div>
+      <p>这是本章最重要的一节，值得慢慢读。先看一条 <code>ls -l</code> 的输出：</p>
+<pre>-rw-r--r-- 1 lg lg 4096 Dec 14 10:00 note.txt   <span class="c"># 开头 rw-r--r-- 就是权限位，见下图</span></pre>
+
+      <figure class="figure">
+        <svg viewBox="0 0 680 250" role="img" aria-label="rwx 权限位图解：属主、所属组、其他人三组权限">
+          <g font-family="sans-serif">
+            <rect x="30" y="30" width="620" height="190" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1.5"/>
+            <text x="340" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#134A60">chmod 644 的含义：rw- r-- r--</text>
+            <!-- 三组 -->
+            <rect x="60" y="78" width="170" height="96" rx="10" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.5"/>
+            <text x="145" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#134A60">属主 Owner</text>
+            <text x="145" y="128" text-anchor="middle" font-size="20" font-family="monospace" fill="#1D6B8A">rw-</text>
+            <text x="145" y="152" text-anchor="middle" font-size="10.5" fill="#7A8791">可读、可写、不可执行</text>
+            <rect x="255" y="78" width="170" height="96" rx="10" fill="#F4F1EA" stroke="#B4552A" stroke-width="1.5"/>
+            <text x="340" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#B4552A">所属组 Group</text>
+            <text x="340" y="128" text-anchor="middle" font-size="20" font-family="monospace" fill="#B4552A">r--</text>
+            <text x="340" y="152" text-anchor="middle" font-size="10.5" fill="#7A8791">只读</text>
+            <rect x="450" y="78" width="170" height="96" rx="10" fill="#F4F1EA" stroke="#7A8791" stroke-width="1.5"/>
+            <text x="535" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#4A5863">其他人 Other</text>
+            <text x="535" y="128" text-anchor="middle" font-size="20" font-family="monospace" fill="#4A5863">r--</text>
+            <text x="535" y="152" text-anchor="middle" font-size="10.5" fill="#7A8791">只读</text>
+            <text x="340" y="200" text-anchor="middle" font-size="11" fill="#7A8791">每三位一组：r=4  w=2  x=1；rw- = 4+2+0 = 6，r-- = 4，合起来就是 644</text>
+          </g>
+        </svg>
+        <figcaption>图 1 · rwx 权限位：三组身份、三位一组，数字是三位相加的结果</figcaption>
+      </figure>
+
+      <h3>rwx 对"文件"和对"目录"不一样</h3>
+      <table>
+        <thead><tr><th style="width:16%">权限</th><th>对文件意味着</th><th>对目录意味着</th></tr></thead>
+        <tbody>
+          <tr><td><b>r 读</b></td><td>能看文件内容</td><td>能列出目录里的名字</td></tr>
+          <tr><td><b>w 写</b></td><td>能改文件内容</td><td>能在目录里增删、改名</td></tr>
+          <tr><td><b>x 执行</b></td><td>能把它当程序/脚本运行</td><td>能"穿过"这个目录访问里面的东西</td></tr>
+        </tbody>
+      </table>
+      <p>目录的 <code>x</code> 最容易被忽略：<strong>目录没有执行位，你就进不去，即便有读位也看不到里面的内容</strong>。这就是 <code>chmod u+x</code>（<span class="acro">ch</span>ange <span class="acro">mo</span><span class="acro">d</span>e） 能修好"脚本不能运行"的原因。</p>
+      <div class="callout" data-ico="🧭">
+        <span class="lbl">目录的 <code>x</code>：本质是"穿越权"，<code>cd</code> 只是它的一种表现</span>
+        <p>表格里目录那格写的"能穿过这个目录"，标准叫法是 <strong>search / traverse（搜索、穿越）</strong>，不是文件那种"执行"。你容易把它理解成"能 <code>cd</code> 进去"——方向没错，<code>cd</code> 确实需要它，但它的含义更基础：<strong>允许你的路径穿过这个目录，去访问里面的东西</strong>。想打开 <code>/home/lg/note.txt</code>，路径上的 <code>/</code>、<code>/home</code>、<code>/home/lg</code> 每一层目录都要有 <code>x</code>，少一层就被挡在外面。</p>
+        <p>把 r 和 x 分开看，两种"残缺"权限的差别很清楚：</p>
+<pre><span class="c"># 只有 r、没有 x：看得见名字，但用不了</span>
+chmod 444 testdir    <span class="c"> # ls 能列出文件名，cd 进去却报 Permission denied，也打不开里面的文件</span>
+<span class="c"># 只有 x、没有 r：进得去，但看不见</span>
+chmod 111 testdir    <span class="c"> # cd 能进去；知道确切文件名就能访问，但 ls 列不出目录里有什么</span>
+<span class="c"># 目录的 w（增删、改名）也要 x 配合，否则路径穿不过去，空有写权限也用不上</span></pre>
+        <p>所以记住一句话：<code>cd</code> 只需要目标目录的 <code>x</code>，<strong>不需要 r</strong>——哪怕列不出名字也能进去。本节末尾的故障注入把目录改成 <code>600</code>（去掉 x）后 <code>ls</code> 失败，验证的正是这条规则。</p>
+      </div>
+
+      <h3>改权限：<code>chmod</code> 与属主 <code>chown</code>（<span class="acro">ch</span>ange <span class="acro">own</span>er）</h3>
+      <pre><span class="k">chmod</span> 755 script.sh   <span class="c"># rwxr-xr-x：自己全权，别人可读可执行</span>
+<span class="k">chmod</span> 644 note.txt    <span class="c"># rw-r--r--：普通文件的常见权限</span>
+<span class="k">chmod</span> 600 secret.txt  <span class="c"># rw-------：只有自己能读写</span>
+<span class="k">chmod</span> u+x script.sh   <span class="c"># 给属主加上执行位（u=user 属主，+添加，x=execute 执行；最常用的一条）</span>
+<span class="k">sudo chown</span> lg:lg file <span class="c"># 改文件的属主和属组</span></pre>
+      <p>数字记法（755、644、600）背后就是上面那张图：<code>r=4, w=2, x=1</code>，三位相加得到一位数字，三组拼成三位。<code>755</code> 就是 <code>4+2+1 / 4+0+1 / 4+0+1</code>。</p>
+
+      <h4 style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">数字记不住？其实只有 8 种，常用的更只有几个</h4>
+      <p>之所以 <code>4 / 2 / 1</code> 这么怪，是因为它们就是二进制的位权（<code>r=100</code>、<code>w=010</code>、<code>x=001</code>）——三个开关拼起来，一位数字只可能是 <code>0～7</code> 这 8 种。<strong>把这 8 种认下来，三位数字不过是同一张表用三遍</strong>（依次对应"自己 / 同组 / 外人"），不用每次现算。</p>
+      <table>
+        <thead><tr><th style="width:14%">数字</th><th style="width:18%">权限</th><th>怎么记</th><th style="width:18%">用得多吗</th></tr></thead>
+        <tbody>
+          <tr><td><code>7</code></td><td><code>rwx</code></td><td>全开（4+2+1）</td><td>常用</td></tr>
+          <tr><td><code>6</code></td><td><code>rw-</code></td><td>读写（4+2）</td><td>常用</td></tr>
+          <tr><td><code>5</code></td><td><code>r-x</code></td><td>读＋执行（4+1）</td><td>常用</td></tr>
+          <tr><td><code>4</code></td><td><code>r--</code></td><td>只读</td><td>常用</td></tr>
+          <tr><td><code>0</code></td><td><code>---</code></td><td>全关</td><td>常用</td></tr>
+          <tr><td><code>1</code></td><td><code>--x</code></td><td>只执行</td><td><span class="freq low">了解即可</span></td></tr>
+          <tr><td><code>2</code></td><td><code>-w-</code></td><td>只写</td><td><span class="freq low">了解即可</span></td></tr>
+          <tr><td><code>3</code></td><td><code>-wx</code></td><td>写＋执行</td><td><span class="freq low">了解即可</span></td></tr>
+        </tbody>
+      </table>
+      <p>真正常用的组合就这几组，<strong>整个记下来，比逐位相加省事得多</strong>：</p>
+      <ul class="steps">
+        <li><b><code>644</code>　普通文件的默认</b><span>属主读写、同组和其他人只读。你新建的文本文件多半就是这个权限。</span></li>
+        <li><b><code>755</code>　脚本、程序和目录</b><span>属主全权，别人可读、可执行。目录几乎都要 <code>755</code>，否则别人进不去。</span></li>
+        <li><b><code>600</code>　私密文件</b><span>只有自己能读写，如 SSH 私钥、存放密码的文件。</span></li>
+        <li><b><code>700</code>　私有目录</b><span>只有自己能进出，如家目录下的 <code>.ssh</code>。</span></li>
+      </ul>
+      <div class="callout good" data-ico="✓">
+        <span class="lbl">不想记数字，还有符号法</span>
+        <p><code>chmod u+x script.sh</code>（给属主<strong>加</strong>执行位）、<code>chmod +x script.sh</code>（给三类人都加执行位）——用 <code>u</code>/<code>g</code>/<code>o</code> 指身份、<code>+</code>/<code>-</code> 指增减、<code>r</code>/<code>w</code>/<code>x</code> 指权限，直接读出意图，不必算数字。改单个权限时它更直观；要一次性设定整套权限（尤其是递归 <code>chmod -R</code>）时，数字更快。两种写法都常用，按需取用。</p>
+      </div>
+      <div class="callout" data-ico="📊">
+        <span class="lbl">命令行与面板双向对照</span>
+        <p>在终端 <code>chmod 600 file</code> 后，到 FinalShell 的 SFTP 面板右键看属性，权限框会显示对应的勾选；反过来在面板里勾选权限，终端 <code>ls -l</code> 也立刻变。这个来回验证，是理解权限最快的办法。</p>
+        <p><strong>图形界面里具体怎么改：</strong>连接成功后打开下方的 <strong>SFTP 文件面板</strong>，找到文件或目录 → <strong>右键 → 属性 / 权限</strong>（菜单名随版本略有差异，以你实际看到的为准）→ 在弹出的窗口里对"所有者 / 所属组 / 其他人"三组分别勾选读、写、执行 → 确定即生效。部分版本还支持多选文件后一次性改权限，以及"应用到子文件和子目录"选项（相当于 <code>chmod -R</code>）。</p>
+        <p><strong>两种方式怎么选：</strong>对<strong>理解</strong>来说图形更清晰——三个勾选框直接对应 <code>-rwxr-xr-x</code>，一眼看懂谁有什么权限，初学阶段多用它建立直觉。对<strong>干活</strong>来说命令行才是主力：<code>chmod -R 755 dir</code> 一条命令改一整棵目录树，批量、递归、写进脚本、远程自动化都靠它；而且命令能复制、能贴进文档、能复用，图形界面点一遍就过去了。最关键的是，你的 openEuler 是 SSH 纯命令行、没有图形桌面，将来在服务器、容器里也只有命令行可用。<strong>结论：图形用来"看懂"，命令行用来"干活"，两边来回对照记得最快——这也正是本章以命令行为主线、用面板做验证的原因。</strong></p>
+      </div>
+    </section>
+
+    <!-- 低频 -->
+    <section id="link">
+      <h2><span class="num">08 / LINK</span>软硬链接与 inode：知道即可 <span class="freq low">低频 · 了解即可</span></h2>
+      <div class="sec-rule"></div>
+      <p>这一节扫一眼就行，现在用不到，等真碰上再回来查。（挂载点的概念已经放在第 01 节"文件系统"里讲过了。）</p>
+      <p><strong>软链接与硬链接</strong>：<code>ln -s target link</code> 建软链接（像快捷方式，指向路径）；<code>ln target link</code> 建硬链接（指向同一份数据）。它们背后是 <strong>inode</strong>（索引节点，文件的身份证号）的概念——文件系统给每个文件分配一个 inode，记录它的权限、大小、时间、数据位置；文件名只是指向 inode 的一个"名字"。<code>ls -li</code> 能看到 inode 号：硬链接共享同一个 inode，软链接则有自己的 inode。知道"有这么回事"就够。想顺着磁盘一路看清它为什么长成这样，见文末 <a href="#appendixA">附件 A · 软硬链接详解</a>。</p>
+    </section>
+
+    <!-- 实操 -->
+    <section id="practice">
+      <h2><span class="num">09 / PRACTICE</span>动手任务：把权限跑成一条链</h2>
+      <div class="sec-rule"></div>
+      <div class="task"><div class="t">任务 1 · 目录间穿梭并与面板对照</div><p>依次 <code>cd</code> 到 <code>/etc</code>、<code>/var/log</code>、<code>/home</code>、<code>/root</code>（最后一个需要 sudo），每到一个就用 <code>pwd</code> 确认，并在 FinalShell 文件面板里看它是否同步跳转。</p></div>
+      <div class="task"><div class="t">任务 2 · 定位大文件与旧文件</div><p>用 <code>df -h</code> 看分区，用 <code>du -sh * | sort -h</code> 找大目录，用 <code>find /tmp -mtime +7</code> 找 7 天前的旧文件。</p></div>
+      <div class="task"><div class="t">任务 3 · 跑通用户与属主链路</div><p>用 <code>id</code>、<code>whoami</code>（<span class="acro">w</span><span class="acro">h</span><span class="acro">o</span> <span class="acro">a</span><span class="acro">m</span> <span class="acro">i</span>）、<code>groups</code> 认清自己；练习 <code>sudo</code> 执行一条命令；了解 <code>useradd</code>/<code>groupadd</code> 的最简用法。</p></div>
+      <div class="task"><div class="t">任务 4 · 制造并修复 Permission denied</div><p>写一个简单脚本，去掉执行位后运行（报 Permission denied），再用 <code>chmod u+x</code> 修好并重跑成功。命令行改完到面板对照一次。</p></div>
+    </section>
+
+    <!-- 验收 -->
+    <section id="verify">
+      <h2><span class="num">10 / VERIFY</span>验收：权限链条真的通了吗</h2>
+      <div class="sec-rule"></div>
+      <h3>正向验收</h3>
+      <table>
+        <thead><tr><th style="width:34%">验收项</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td>读懂权限</td><td>看到 <code>-rw-r--r--</code> 能立刻说出是 644，并解释每组含义</td></tr>
+          <tr><td>双向验证</td><td>命令行改权限后，FinalShell 面板显示一致</td></tr>
+          <tr><td>定位文件</td><td>能用 <code>du</code>/<code>find</code> 找出大文件与旧文件</td></tr>
+          <tr><td>属主链路</td><td>能说清用户、组、属主、属组的关系，<code>sudo</code> 可用</td></tr>
+        </tbody>
+      </table>
+      <h3>故障注入：改错权限导致不可访问</h3>
+<pre><span class="c"># ① 制造故障：把一个目录的执行位去掉</span>
+<span class="k">mkdir</span> -p testdir &amp;&amp; <span class="k">echo</span> hi &gt; testdir/a.txt
+<span class="k">chmod</span> 600 testdir        <span class="c"> # 去掉目录的 x 位</span>
+
+<span class="c"># ② 试着进去看——会失败</span>
+<span class="k">ls</span> testdir              <span class="c">  # Permission denied</span>
+
+<span class="c"># ③ 定位：看权限位，发现目录缺 x（ls -l=long 长格式，-d=directory 只看目录本身）</span>
+<span class="k">ls</span> -ld testdir
+
+<span class="c"># ④ 修复：给目录加回执行位</span>
+<span class="k">chmod</span> 700 testdir
+<span class="k">ls</span> testdir              <span class="c">  # 恢复正常</span></pre>
+      <div class="callout" data-ico="🔁">
+        <span class="lbl">套用闭环</span>
+        <p>现象（Permission denied）→ 定位（<code>ls -ld</code> 看到目录缺 x）→ 验证（确认是权限而非路径问题）→ 修复（<code>chmod 700</code>）。这正是规划要求的"改错权限导致不可访问，独立判断缺失权限并恢复"。</p>
+      </div>
+      <div class="callout warn" data-ico="🛑">
+        <span class="lbl">另一项考核：删除前的确认</span>
+        <p>规划还要求"在错误路径上执行删除前能停下来确认"。练一次：先 <code>cd /home/lg</code>，再故意敲一个带变量且变量为空的 <code>rm -rf $UNSET/*</code>——在回车前停住，意识到它可能被展开成危险路径。这个"停一下"的习惯，比任何命令都值钱。</p>
+      </div>
+    </section>
+
+        <!-- 章末练习 -->
+    <section id="drills">
+      <h2><span class="num">EX / DRILLS</span>章末练习：想一想，再动手</h2>
+      <div class="sec-rule"></div>
+      <p class="drills-intro">下面 9 道题覆盖本章各节要点，每题都写明<strong>用意</strong>与<strong>准确答案</strong>，并给出手把手的<strong>动手做</strong>步骤——跟着敲、看结果、作判断。先自己想，再看答案。</p>
+      <div class="drill">
+        <p class="q">1. 目录的 x 权限常被说成"能否 cd 进去"，更准确的说法是"穿越权"。请解释：为什么一个目录可以 r 但不能 x，或可以 x 但不能 r？各自的实际表现是什么？</p>
+        <p class="why"><b>用意：</b>纠正对权限位最常见的误解，建立"读内容"与"穿过目录"是两件事的准确模型。这是本章的核心难点。</p>
+        <p class="key"><b>准确答案：</b>r 决定能否列出目录内容（ls 名字），x 决定能否穿过该目录访问其中的文件（cd 进入、访问已知路径）。有 r 无 x：能列出名字但进不去、打不开文件；有 x 无 r：不能列出，但知道确切文件名就能访问。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>造一个目录，先设成"有 r 无 x"（权限 400），看会发生什么：
+<pre>mkdir -p /tmp/permtest            # 造一个实验目录
+echo secret &gt; /tmp/permtest/a.txt # 在目录里放一个文件
+chmod 400 /tmp/permtest           # 把目录设成只有 r、没有 x
+ls /tmp/permtest                  # 能列出名字吗？
+cat /tmp/permtest/a.txt           # 能读内容吗？</pre>
+<p class="expect"><b>应看到：</b><code>ls</code> 能列出 <code>a.txt</code>，但 <code>cat</code> 报 <code>Permission denied</code>，也 <code>cd</code> 不进去。<b>判断：</b>r 只给"看名字"的权利，没有 x 就穿不进目录、打不开文件。</p></li>
+<li>再设成"有 x 无 r"（权限 100），对比：
+<pre>chmod 100 /tmp/permtest       # 把目录设成只有 x、没有 r
+cd /tmp/permtest &amp;&amp; cat a.txt # 知道确切名字反而能读
+ls                            # 却列不出内容</pre>
+<p class="expect"><b>应看到：</b>能读 <code>a.txt</code>，但 <code>ls</code> 列不出目录。<b>判断：</b>x 是"穿越权"，r 是"列名权"——它们是两件独立的事，这就是"穿越权"比"能否 cd"更准确的原因。做完清理：<code>chmod 700 /tmp/permtest; rm -rf /tmp/permtest</code>。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">2. df -h 报告某分区 95% 满，但 du -sh * 加起来远不到这个数。可能是什么原因？（至少说出一个）</p>
+        <p class="why"><b>用意：</b>区分"按分区看"和"按目录看"两种视角的差异，理解磁盘统计不是简单相加。</p>
+        <p class="key"><b>准确答案：</b>可能被已删除但仍被进程占用的文件占着（du 看不到）、隐藏文件/其他目录未计入、预留空间、inode 耗尽、挂载点下另有文件系统等。df 看块设备整体，du 按目录树累加，视角不同。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>先分别看两种视角的数字：
+<pre>df -h /                                 # 从分区视角看整体使用率
+du -sh /* 2&gt;/dev/null | sort -rh | head # 从目录视角累加，按大小排序看前几名</pre>
+<p class="expect"><b>应看到：</b><code>df</code> 报的已用量常明显大于 <code>du</code> 各项之和。<b>判断：</b>差异来自隐藏文件（<code>du -sh /*</code> 漏掉点开头的）、已删除但仍被进程占用的文件、预留空间、或挂载点下另有文件系统。</p></li>
+<li>把隐藏文件也纳入统计，验证其中一个原因：
+<pre>du -sh /.* 2&gt;/dev/null | sort -rh | head</pre>
+<p class="expect"><b>应看到：</b>原本没算进去的 <code>/.*</code> 目录（如 <code>/.cache</code>）占了不少空间。<b>判断：</b><code>df</code> 站在块设备整体视角，<code>du</code> 按目录树累加——两者不是简单相等的关系，对不上时要想到上面那些原因。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">3. 命令行删除文件没有回收站，而图形界面有。基于这一点，你在写 rm 相关脚本时应该养成什么习惯？</p>
+        <p class="why"><b>用意：</b>把"无回收站"这一事实转化为工程习惯——先预览、再删除、限定范围，防止不可逆误删。</p>
+        <p class="key"><b>准确答案：</b>先用 find/ls -l 或 rm 的 dry-run 思路列出将删对象确认范围；避免 rm -rf 变量未定义（配合 set -u）；尽量缩小路径、不用通配根目录。删除是不可逆的，宁可多确认一次。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>把"先预览、再删除"变成肌肉记忆。先看清单，别急着删：
+<pre>find /tmp -maxdepth 1 -name '*.log' -mtime +7 -print</pre>
+<p class="expect"><b>应看到：</b>列出所有将被删的文件路径。<b>判断：</b>逐一核对范围——路径对不对、会不会误伤？确认无误后才执行删除：</p></li>
+<li>
+<pre>find /tmp -maxdepth 1 -name '*.log' -mtime +7 -delete</pre>
+<p class="expect"><b>应看到：</b>命令无报错，再 <code>ls</code> 那些文件已不在。<b>判断：</b>命令行删除没有回收站、不可撤销，<code>-print</code> 预览是唯一的后悔药；脚本里还要配合 <code>set -u</code> 防止变量为空拼出 <code>rm -rf /</code> 这样的灾难路径。</p></li>
+        </ol>
+      </div>
+      </div>
+    
+      <div class="drill">
+        <p class="q">4. 绝对路径和相对路径有什么区别？为什么 cd 不带参数就能回家目录？~ 和 $HOME 又是什么关系？</p>
+        <p class="why"><b>用意：</b>把"我在哪、去哪儿、家在哪"三件事一次讲透。这三条是文件系统章最基础的导航能力，也是后面所有命令的路径基础。</p>
+        <p class="key"><b>准确答案：</b>绝对路径从根目录 / 开始写，如 /etc/passwd，无论当前在哪都指向同一处；相对路径从当前目录开始，如 ./a.txt、../b.txt，含义随当前位置变化。家目录是每个用户的私人目录，普通用户在 /home/用户名；~ 是它的简写，$HOME 是保存同一路径的环境变量。cd 不带参数时，Shell 默认把家目录作为目标，所以 cd 等于 cd ~。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>先确认"家"在哪，再用两种方式回去：
+<pre>echo $HOME
+pwd
+cd
+pwd</pre>
+<p class="expect"><b>应看到：</b>第一行显示家目录；两个 pwd 分别显示移动前与移动后的目录，第二条应是家目录。<b>判断：</b>不带参数的 cd 等价于 cd ~，深层目录迷路时一条命令就能回家。</p></li>
+<li>对照绝对路径与相对路径写两次同一件事：
+<pre>cd /etc
+pwd
+cd ../
+pwd</pre>
+<p class="expect"><b>应看到：</b>先到 /etc，再回上一级到 /。<b>判断：</b>/etc 是绝对路径，../ 是相对路径；后者含义取决于你当前在哪。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">5. ls -l 那一长行到底怎么读？为什么默认看不到 .bashrc 这类文件？</p>
+        <p class="why"><b>用意：</b>把最高频命令的输出真正读懂，而不是只看文件名。ls -l 的信息密度最高，认一次就通。</p>
+        <p class="key"><b>准确答案：</b>ls -l 各列依次是：文件类型与权限、硬链接数、属主、属组、大小（字节）、修改时间、文件名。开头 - 是普通文件、d 是目录、l 是软链接；后面九位按属主/属组/其他人三段分 rwx。以 . 开头的文件是隐藏文件，ls 默认不显示，要加 -a（all）。ll 别名本质是 ls -alF 的封装。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>用长格式看一个真实文件，并逐列对号：
+<pre>touch /tmp/ls_demo.txt
+ls -l /tmp/ls_demo.txt
+ls -lh /tmp/ls_demo.txt</pre>
+<p class="expect"><b>应看到：</b>第二条给出完整七列；第三条把大小变成易读单位。<b>判断：</b>第一列首字符是类型、后九位是权限；-h=human-readable 只影响大小的显示。</p></li>
+<li>看看隐藏文件藏在哪：
+<pre>ls -a ~ | head -10</pre>
+<p class="expect"><b>应看到：</b>出现 .bashrc 等以点开头的文件。<b>判断：</b>它们一直都在，只是 ls 默认不显示；配置都藏在这里。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">6. mkdir、touch、cp、mv、rm 各自干什么？cp 复制目录为什么要加 -r？</p>
+        <p class="why"><b>用意：</b>把增删改移这套最高频操作串成闭环，并记住每个参数的全称，避免死记。</p>
+        <p class="key"><b>准确答案：</b>mkdir（make directory）建目录，-p（parents）可连中间层一起建；touch 建空文件或更新时间戳；cp（copy）复制文件，复制目录要加 -r（recursive 递归）；mv（move）移动或改名；rm（remove）删除，-r 删目录、-f（force）强制。命令行删除没有回收站，删前务必先 ls 确认。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>建一层目录、建文件、复制、改名、删除，走完整条链：
+<pre>mkdir -p /tmp/fdemo/a/b
+touch /tmp/fdemo/a/b/note.txt
+cp -r /tmp/fdemo /tmp/fdemo_copy
+mv /tmp/fdemo_copy/note.txt /tmp/fdemo_copy/renamed.txt
+ls -R /tmp/fdemo_copy</pre>
+<p class="expect"><b>应看到：</b>最后递归列出副本目录，能看到 renamed.txt。<b>判断：</b>cp 复制目录必须加 -r；mv 在同一个目录里换名字就是改名。</p></li>
+<li>删除并核对结果：
+<pre>rm -r /tmp/fdemo_copy
+ls /tmp/fdemo_copy</pre>
+<p class="expect"><b>应看到：</b>ls 报"没有那个文件或目录"或 No such file。<b>判断：</b>命令行 rm 没有回收站，这条报错正说明它已经删掉了——所以删前一定要看清路径。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">7. cat、head、tail 分别看什么？tail -f 为什么被叫作"排查神器"？</p>
+        <p class="why"><b>用意：</b>掌握按需要选择查看方式的能力：全文、开头、结尾、实时追加，各对应不同场景。</p>
+        <p class="key"><b>准确答案：</b>cat（concatenate）把全文输出到屏幕，适合短文件；head 看开头几行，-n（number）指定行数；tail 看末尾几行，-n 指定行数；tail -f（follow）实时追着看新写入的内容，日志一边写一边看，不用反复重敲，所以是排障神器。想按内容筛选行则是第七章 grep 的活。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>造一个多行文件，用三种方式看：
+<pre>seq 1 10 &gt; /tmp/nums.txt
+cat /tmp/nums.txt
+head -n 3 /tmp/nums.txt
+tail -n 3 /tmp/nums.txt</pre>
+<p class="expect"><b>应看到：</b>cat 输出 1–10，head 输出 1–3，tail 输出 8–10。<b>判断：</b>-n=number 指定行数；文件很长时 cat 会刷屏，这时就该用 head/tail。</p></li>
+<li>用 tail -f 追着看新增内容：
+<pre>(echo first; sleep 2; echo second) &gt;&gt; /tmp/nums.txt &amp;
+tail -f /tmp/nums.txt</pre>
+<p class="expect"><b>应看到：</b>先看到原有末尾几行，两秒后冒出 second。<b>判断：</b>-f=follow 会一直跟着文件末尾；按 Ctrl+C 停止。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">8. chmod 改权限时，rwx 对"文件"和对"目录"的含义有什么不同？为什么目录的 x 叫"穿越权"？</p>
+        <p class="why"><b>用意：</b>这是权限部分最容易混淆、也最容易踩坑的一点。理解它才能解释"为什么有读权却进不去目录"。</p>
+        <p class="key"><b>准确答案：</b>对文件：r=能读内容，w=能改内容，x=能作为程序执行。对目录：r=能列出里面的名字，w=能在里面增删名字，x=能穿越这个目录去访问里面的文件（cd 进去只是其中一种表现）。所以目录有 r 无 x 时，能 ls 出名字却打不开文件；有 x 无 r 时，不知道里面有什么名字，但知道确切名字就能直接访问——这就是"穿越权"比"能否 cd"更准确的原因。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>造一个目录和文件，先去掉目录的 x，看看会发生什么：
+<pre>mkdir -p /tmp/perm_demo
+echo secret &gt; /tmp/perm_demo/f.txt
+chmod 400 /tmp/perm_demo
+ls /tmp/perm_demo
+cat /tmp/perm_demo/f.txt</pre>
+<p class="expect"><b>应看到：</b>能列出 f.txt 这个名字，但 cat 报 Permission denied。<b>判断：</b>目录有 r 无 x——看得见名字，穿不过去。</p></li>
+<li>换成有 x 无 r，再试一次：
+<pre>chmod 100 /tmp/perm_demo
+cat /tmp/perm_demo/f.txt
+ls /tmp/perm_demo</pre>
+<p class="expect"><b>应看到：</b>cat 能读到 secret，ls 却列不出名字。<b>判断：</b>有 x 无 r——知道确切名字就能访问，但看不到清单。这正说明 x 是穿越权。</p></li>
+<li>恢复正常权限收尾：
+<pre>chmod 755 /tmp/perm_demo</pre>
+<p class="expect"><b>应看到：</b>无输出即成功。<b>判断：</b>755 = 属主 rwx、同组 r-x、其他人 r-x，是最常见的目录权限。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">9. 设备文件里存的是设备的配置吗？<code>ls -l /dev/null</code> 末尾那两个数字是什么意思？</p>
+        <p class="why"><b>用意：</b>把"一切皆文件"从口号落到可验证的事实上，区分"配置在 /etc"与"设备节点在 /dev"，并理解主、次设备号是驱动寻址的钥匙。</p>
+        <p class="key"><b>准确答案：</b>不是。设备节点不存配置也不存数据，它只在 inode 里记下类型（字符 c / 块 b）与主、次设备号：主号告诉内核找哪个驱动，次号告诉驱动是该类的第几个设备。配置项在 <code>/etc</code>；<code>/dev/null</code> 的丢弃行为来自内核驱动，不是某个配置文件。内核为每个"文件"挂一张操作函数表（file_operations），普通文件与设备文件的 write 指向不同实现，所以接口相同而效果不同。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>先看设备节点的"长相"，再亲手验证它的行为：
+<pre><span class="k">ls</span> -l /dev/null /dev/zero          <span class="c"> # 看首字符 c 与主、次设备号（数值以实际为准）</span>
+<span class="k">echo</span> "丢弃我" &gt; /dev/null          <span class="c"> # 写进去没有回显：内容被设备丢弃</span>
+<span class="k">head</span> -c 8 /dev/zero | <span class="k">od</span> -An -tx1  <span class="c"> # 读出 8 个 00：/dev/zero 持续产出 0</span></pre>
+<p class="expect"><b>应看到：</b><code>ls -l</code> 首字符是 <code>c</code>，原本显示大小的位置出现两个数字（如 <code>1, 3</code>，不同环境可能不同）；写进 <code>/dev/null</code> 的内容没有回显；<code>/dev/zero</code> 读出的是一串 <code>00</code>。<b>判断：</b>节点里装的是号码，不是配置；读写的是设备本身。</p></li>
+        </ol>
+      </div>
+      </div>
+</section>
+
+<!-- 小结 -->
+    <section id="summary">
+      <h2><span class="num">11 / WRAP-UP</span>后置、跳过与小结</h2>
+      <div class="sec-rule"></div>
+      <h3>本章刻意不展开的内容</h3>
+      <p><strong>ACL 访问控制列表</strong>、<strong>SUID/SGID 特殊权限位</strong>——属于进阶内容，知道有这回事即可，现阶段不展开。日常 99% 的场景用 rwx + chmod 就够了。</p>
+      <h3>这一章你拿到了什么</h3>
+      <p>一套在目录树里自由穿梭的能力、定位大文件的链路，还有最重要的——看得懂、改得对权限。权限是 Linux 的地基，这一章打牢了，后面进程、服务、脚本、开发都站得稳。</p>
+      <div class="next">
+        <div class="lbl">NEXT · 下一章</div>
+        <h3><a class="xref" href="第05章_进程与会话.html">模块 3：进程、监控与会话管理</a></h3>
+        <p>下一章我们看"活"的东西：谁在跑（<code>ps</code>（<span class="acro">p</span>rocess <span class="acro">s</span>tatus）/<code>top</code>）、怎么停（<code>kill</code>）、怎么让它后台活着（<code>nohup</code>（<span class="acro">no</span> <span class="acro">h</span>ang<span class="acro">u</span><span class="acro">p</span>）），以及服务出问题时那条"状态 → 日志 → 端口 → 进程"的排障链路。</p>
+      </div>
+    </section>
+
+
+    <!-- 附件 A：软硬链接 -->
+    <section id="appendixA">
+      <h2><span class="num">附录 A</span>从一块磁盘讲起：软硬链接与 inode 详解</h2>
+      <p>正文第 07 节只让你"知道有这么回事"。这份附件把整条推理链慢慢走一遍——磁盘怎么存、人怎么找、文件系统怎么拆解、两种链接如何长出来。想弄明白底层原理时再读。</p>
+      <div class="apxA">
+
+<section id="origin">
+  <div class="chapter"><div class="num">0</div><div class="label">第 0 站 · WHERE IT BEGINS</div></div>
+  <h2>磁盘不认识名字，它只认识编号</h2>
+  <p class="say">想象把磁盘打开，里面是一大片带编号的小格子。每个格子能装一点数据，编号就是它的<b>地址（Address）</b>。一个<b>文件（File）</b>，其实就是占了其中某几个格子。</p>
+  <figure>
+    <svg viewBox="0 0 900 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>磁盘是一堆带编号的数据块</title>
+      <desc>磁盘由许多带编号的小格子组成，这些格子叫数据块，一个文件占用其中几个块。</desc>
+      <text x="450" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#152238">磁盘内部：一大片带编号的小格子</text>
+      <g font-family="monospace" font-size="12" text-anchor="middle">
+        <g fill="#6c7d96">
+          <rect x="70" y="60" width="88" height="40" rx="6" fill="#f1f5fb" stroke="#c6d4e8"/><text x="114" y="85" fill="#6c7d96">99</text>
+          <rect x="168" y="60" width="88" height="40" rx="6" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/><text x="212" y="85" fill="#0f9b73">100</text>
+          <rect x="266" y="60" width="88" height="40" rx="6" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/><text x="310" y="85" fill="#0f9b73">101</text>
+          <rect x="364" y="60" width="88" height="40" rx="6" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/><text x="408" y="85" fill="#0f9b73">102</text>
+          <rect x="462" y="60" width="88" height="40" rx="6" fill="#f1f5fb" stroke="#c6d4e8"/><text x="506" y="85" fill="#6c7d96">103</text>
+          <rect x="560" y="60" width="88" height="40" rx="6" fill="#f1f5fb" stroke="#c6d4e8"/><text x="604" y="85" fill="#6c7d96">104</text>
+          <rect x="658" y="60" width="88" height="40" rx="6" fill="#f1f5fb" stroke="#c6d4e8"/><text x="702" y="85" fill="#6c7d96">105</text>
+        </g>
+      </g>
+      <text x="450" y="145" text-anchor="middle" font-size="14" fill="#0f9b73" font-weight="700">这些小格子叫「数据块 Data Block」</text>
+      <text x="450" y="170" text-anchor="middle" font-size="13.5" fill="#3b4c66">绿色三格（100、101、102）合起来，就是一个文件的内容</text>
+      <line x1="300" y1="102" x2="300" y2="122" stroke="#0f9b73" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+      <line x1="408" y1="102" x2="408" y2="122" stroke="#0f9b73" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+      <rect x="255" y="180" width="390" height="42" rx="9" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/>
+      <text x="450" y="207" text-anchor="middle" font-size="13.5" font-family="monospace" fill="#0f9b73">文件的内容 = 块 100 + 块 101 + 块 102</text>
+    </svg>
+    <figcaption>磁盘只认地址。要读文件，得知道它占了哪几个块。</figcaption>
+  </figure>
+
+  <h3>人记不住地址，给普通文件建一条三级链</h3>
+  <p class="say">让人去记"块 100、101、102"太难了。于是我们给这份数据起个人能读懂的名字，比如 <b>a.txt</b>。可名字只是给人看的——系统读文件时，终究得知道数据放在哪几个块上。怎么办？计算机在中间加了一层：给文件办一张<b>身份卡</b>，卡上记着元数据（大小、权限、时间等描述信息），并写明内容放在哪几个块；名字只负责指向这张卡。这一层有个正式名字，叫 <b>inode（索引节点，index node）</b>。</p>
+  <p class="say">于是，一个普通文件就拆成三级，一级扣一级：<b>文件名</b>（a.txt，人记的）→ <b>inode</b>（编号 1001，文件的身份卡）→ <b>数据块 Data Block</b>（100、101、102，装内容）。人输入名字，系统凭名字找到 inode 卡，卡上再告诉它去哪几个块取内容。下面这张图，把这三级一次画清楚。</p>
+  <figure>
+    <svg viewBox="0 0 1024 576" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>普通文件的三级关系：文件名 → inode → 数据块</title>
+      <desc>普通文件分三级：文件名 a.txt 是第一级，凭它找到 inode 身份卡（编号1001）；卡上记着数据块指针，凭指针找到数据块100/101/102，里面装着内容 hello。</desc>
+      <defs>
+        <marker id="fchain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <text x="512" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#152238">普通文件的三级关系：文件名 → inode → 数据块</text>
+
+      <rect x="15" y="88" width="290" height="320" rx="16" fill="#eef3fb" stroke="#bcd2ff" stroke-width="2"/>
+      <text x="160" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">① 文件名 File Name</text>
+      <text x="160" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#2563eb">a.txt</text>
+      <text x="160" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">人记的名字</text>
+      <text x="160" y="285" text-anchor="middle" font-size="15" fill="#3b4c66">输入它来找到文件</text>
+      <line x1="85" y1="310" x2="235" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="160" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#2563eb">第一级</text>
+
+      <line x1="312" y1="248" x2="360" y2="248" stroke="#2563eb" stroke-width="2.5" marker-end="url(#fchain)" fill="none"/>
+      <text x="336" y="222" text-anchor="middle" font-size="14" fill="#2563eb">凭名字</text>
+      <text x="336" y="282" text-anchor="middle" font-size="14" fill="#2563eb">找卡</text>
+
+      <rect x="367" y="88" width="290" height="320" rx="16" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="512" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">② inode 身份卡</text>
+      <text x="512" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#2563eb">编号 1001</text>
+      <text x="512" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">元数据 + 数据块指针</text>
+      <text x="512" y="285" text-anchor="middle" font-size="15" fill="#3b4c66">记录内容在哪几个块</text>
+      <line x1="437" y1="310" x2="587" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="512" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#2563eb">第二级</text>
+
+      <line x1="664" y1="248" x2="712" y2="248" stroke="#0f9b73" stroke-width="2.5" marker-end="url(#fchain)" fill="none"/>
+      <text x="688" y="222" text-anchor="middle" font-size="14" fill="#0f9b73">凭指针</text>
+      <text x="688" y="282" text-anchor="middle" font-size="14" fill="#0f9b73">找块</text>
+
+      <rect x="719" y="88" width="290" height="320" rx="16" fill="#e7f7f1" stroke="#0f9b73" stroke-width="2"/>
+      <text x="864" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">③ 数据块 Data Block</text>
+      <text x="864" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#0f9b73">100/101/102</text>
+      <text x="864" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">装内容 hello</text>
+      <text x="864" y="285" text-anchor="middle" font-size="15" fill="#3b4c66">真正存放字节的地方</text>
+      <line x1="789" y1="310" x2="939" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="864" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#0f9b73">第三级</text>
+
+      <text x="512" y="466" text-anchor="middle" font-size="18" font-weight="700" fill="#152238">人只记第一级（文件名），系统走完三级才拿到内容</text>
+      <text x="512" y="516" text-anchor="middle" font-size="16" fill="#6c7d96">1001 是 inode 编号，100/101/102 是数据块编号——两套号各管一跳，后面细说</text>
+    </svg>
+    <figcaption>一个普通文件 = 文件名 → inode → 数据块。人按名字访问，系统沿这条链找到内容。</figcaption>
+  </figure>
+  <div class="note h"><span class="tag">inode 不装内容</span>inode 卡上只有元数据（权限、大小、时间）和"数据块指针"，<b>文件内容始终在数据块里</b>。inode 只是知道内容在哪儿。</div>
+  <h3>为什么非要三级，两级行不行？</h3>
+  <p class="say">只为了读出一个文件，两级其实够用：文件名旁边直接写上块号，系统照样能取到内容。真正逼出中间那层的，不是"怎么读"，而是"<b>一份数据想有两个名字</b>"——权限、大小、修改时间这些信息挂在哪个名字上都不合适，两份名字各存一套就会不同步。第 1 站会把这份麻烦完整摆出来；这里先记住结论：<b>把身份单独抽出来成一张卡，多个名字才可能共享同一份文件</b>，这正是硬链接的根基。</p>
+  <p class="say">三级就是这样来的：<b>文件名</b>只管指向卡，<b>inode</b> 卡统一存元数据和块指针，<b>数据块</b>只管装内容。各司其职，后面两种链接才顺理成章地长出来。</p>
+  <p class="say">记住这条三级链，下面看目录就轻松了——<b>目录其实就是一种文件</b>，走的是一模一样的三级。</p>
+  <h3>再看目录：同样的三级，只是末端装的是清单</h3>
+  <p class="say">书本开头的目录把章名和页码排在一起，手机通讯录把姓名和号码排在一起——<b>目录（Directory）的本事，就是把一堆名字编排成清单，让人按名字快速找到背后的东西</b>。计算机里的目录也是这个思路，而且它本身就是一种文件：它有自己的名字、有自己的 inode、也有自己的数据块，三级链和普通文件完全一样。<b>区别只在最后一级</b>：普通文件的数据块装文件内容，<b>目录的数据块装的正是那张清单</b>——清单上一行行都是"名字 → 编号"，这叫<b>目录条目（Directory Entry）</b>，比如 a.txt → 1001 就是 /home/user/ 这张清单里的一行。</p>
+  <p class="say">这里有个容易忽略的点：<b>目录本身，在它的上一级目录眼里，也就是一个名字</b>。就像 a.txt 是 /home/user/ 表里的一行，/opt/demo/longpath 这个目录在它的父目录表里，也只是 longpath → 2001 这样一行——目录名在这里和普通文件名没两样，都是一行"名字 → 编号"，2001 就是这个目录自己的 inode 编号。下面把目录也画成和上面一样的横向三级，两图对照着看，就明白“目录的数据块装的是目录表”指什么。</p>
+  <figure>
+    <svg viewBox="0 0 1024 576" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>目录这条链：和普通文件一模一样的三级，只是末端装清单</title>
+      <desc>目录名 longpath 走同样的三级：①名字 longpath（在父目录 /opt/demo 表里是一行 longpath→2001）→ ②目录 inode 卡 2001 → ③数据块 400/401，块里装着 longpath 的目录表（note.txt→7105、sub→7106）。结构与普通文件三级链完全相同，只是末端装的是清单。</desc>
+      <defs>
+        <marker id="dirh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <text x="512" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#152238">目录这条链：和普通文件一模一样的三级，只是末端装的是清单</text>
+
+      <rect x="15" y="88" width="290" height="320" rx="16" fill="#eef3fb" stroke="#bcd2ff" stroke-width="2"/>
+      <text x="160" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">① 名字 Name</text>
+      <text x="160" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#2563eb">longpath</text>
+      <text x="160" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">目录在父目录里的名字</text>
+      <text x="160" y="285" text-anchor="middle" font-size="15" fill="#3b4c66">父目录表里的一行 longpath→2001</text>
+      <line x1="85" y1="310" x2="235" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="160" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#2563eb">第一级</text>
+
+      <line x1="312" y1="248" x2="360" y2="248" stroke="#2563eb" stroke-width="2.5" marker-end="url(#dirh)" fill="none"/>
+      <text x="336" y="222" text-anchor="middle" font-size="14" fill="#2563eb">凭名字</text>
+      <text x="336" y="282" text-anchor="middle" font-size="14" fill="#2563eb">找卡</text>
+
+      <rect x="367" y="88" width="290" height="320" rx="16" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="512" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">② 目录 inode 卡</text>
+      <text x="512" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#2563eb">编号 2001</text>
+      <text x="512" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">元数据 + 数据块指针</text>
+      <text x="512" y="285" text-anchor="middle" font-size="15" fill="#3b4c66">记录目录表在哪几个块</text>
+      <line x1="437" y1="310" x2="587" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="512" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#2563eb">第二级</text>
+
+      <line x1="664" y1="248" x2="712" y2="248" stroke="#0f9b73" stroke-width="2.5" marker-end="url(#dirh)" fill="none"/>
+      <text x="688" y="222" text-anchor="middle" font-size="14" fill="#0f9b73">凭指针</text>
+      <text x="688" y="282" text-anchor="middle" font-size="14" fill="#0f9b73">找块</text>
+
+      <rect x="719" y="88" width="290" height="320" rx="16" fill="#e7f7f1" stroke="#0f9b73" stroke-width="2"/>
+      <text x="864" y="130" text-anchor="middle" font-size="17" font-weight="700" fill="#152238">③ 数据块 Data Block</text>
+      <text x="864" y="200" text-anchor="middle" font-size="26" font-family="monospace" font-weight="700" fill="#0f9b73">400 / 401</text>
+      <text x="864" y="245" text-anchor="middle" font-size="16" fill="#6c7d96">装 longpath 的目录表</text>
+      <text x="864" y="285" text-anchor="middle" font-size="15" font-family="monospace" fill="#0f9b73">note.txt→7105  sub→7106</text>
+      <line x1="789" y1="310" x2="939" y2="310" stroke="#bcd2ff" stroke-width="1.5" fill="none"/>
+      <text x="864" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="#0f9b73">第三级</text>
+
+      <text x="512" y="466" text-anchor="middle" font-size="18" font-weight="700" fill="#152238">和上页对照：三级结构完全一样，只有第三级装的东西不同</text>
+      <text x="512" y="516" text-anchor="middle" font-size="16" fill="#6c7d96">普通文件装的是文件内容；目录装的是"名字 → 编号"的清单</text>
+    </svg>
+    <figcaption>目录也走同样的横向三级：longpath（父目录表里的一行）→ 凭 2001 找到目录 inode 卡 → 凭指针到数据块 400/401 → 块里装着 longpath 的目录表（note.txt、sub 各指向自己的 inode）。与上一张普通文件图对照，结构完全相同。</figcaption>
+  </figure>
+  <p class="say">图里那个 <b>/opt/demo/longpath</b>，就是路径层级较深的目录，后面叫它"长目录"。记住它：在父目录 /opt/demo 的表里，它只是 <b>longpath → 2001</b> 这样一行，2001 是这个目录自己的 inode 编号。</p>
+  <div class="note d"><span class="tag">第 0 站的收获</span>一条三级链走天下：<b>普通文件</b>是"文件名 → inode → 数据块（装内容）"，<b>目录</b>是"目录名 → 目录 inode → 数据块（装清单）"。三级结构完全一样，只是最后一级装的东西不同。接下来所有内容，都建立在这条链上。</div>
+</section>
+
+<section id="naive">
+  <div class="chapter"><div class="num">1</div><div class="label">第 1 站 · THE NAIVE WAY</div></div>
+  <h2>回头看：为什么非要拆成三级？</h2>
+  <p class="say">上一站已经看清，文件被拆成"文件名 → inode → 数据块"三级。为什么要这么麻烦？假如不拆——把大小、权限、时间、块地址全都塞进文件名里，看起来简单直接，可很快就会撞上麻烦。</p>
+  <figure>
+    <svg viewBox="0 0 900 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>朴素方案与三个麻烦</title>
+      <desc>文件名塞进全部信息后，遇到一份数据想有两个名字、文件名又大又乱、改名笨重三个麻烦。</desc>
+      <rect x="35" y="52" width="450" height="230" rx="12" fill="#fdecec" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="260" y="82" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">文件名：什么都塞进去</text>
+      <rect x="60" y="100" width="400" height="72" rx="8" fill="#fff" stroke="#dc2626"/>
+      <text x="76" y="122" font-size="12.5" font-family="monospace" fill="#152238">a.txt | 100字节 | rw-r--r-- | 块100,101,102 | 时间…</text>
+      <text x="76" y="148" font-size="12.5" font-family="monospace" fill="#152238"></text>
+      <text x="260" y="196" text-anchor="middle" font-size="13" fill="#dc2626">想给同一份数据起第二个名字？</text>
+      <text x="260" y="222" text-anchor="middle" font-size="13" fill="#dc2626">这一整套信息就得抄一份，改一处还要改另一处</text>
+      <text x="260" y="252" text-anchor="middle" font-size="12.5" fill="#6c7d96">一旦漏改，数据就乱了</text>
+
+      <rect x="520" y="52" width="345" height="230" rx="12" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+      <text x="692" y="82" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">马上撞上三个麻烦</text>
+      <text x="540" y="122" font-size="13.5" font-weight="700" fill="#dc2626">麻烦 1 · 一份数据想要两个名字</text>
+      <text x="540" y="145" font-size="12.5" fill="#3b4c66">信息抄两份，不同步就出错</text>
+      <text x="540" y="181" font-size="13.5" font-weight="700" fill="#dc2626">麻烦 2 · 文件名又大又乱</text>
+      <text x="540" y="204" font-size="12.5" fill="#3b4c66">只想查个名字，却要加载一堆属性</text>
+      <text x="540" y="240" font-size="13.5" font-weight="700" fill="#dc2626">麻烦 3 · 改名很笨重</text>
+      <text x="540" y="263" font-size="12.5" fill="#3b4c66">信息绑在名字上，改名要整套搬</text>
+    </svg>
+    <figcaption>把元信息绑在名字上，牵一发动全身。</figcaption>
+  </figure>
+  <div class="note warn"><span class="tag">一份数据想有两个名字</span>这是三个麻烦里最要紧的一个：同一份数据，希望能有两个名字指向它。</div>
+</section>
+
+<section id="inodeCh">
+  <div class="chapter"><div class="num">2</div><div class="label">第 2 站 · THE SPLIT</div></div>
+  <h2>两套编号，各管一跳</h2>
+  <p class="say">第 0 站那张三级图里出现了两组数字：卡上的 <b>1001</b> 和卡里的 <b>100、101、102</b>。这一站把它们彻底分清——<b>前者是 inode 编号（档案卡的号），后者是数据块编号（磁盘格子的号）</b>，两套号各管一跳，数值上毫无关系。这套设计的要点是：目录条目只留"名字 → 编号"，其余信息搬进 inode 卡。</p>
+  <figure>
+    <svg viewBox="0 0 900 330" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>两套编号的接力关系</title>
+      <desc>目录条目存 inode 编号 1001，凭它找到 inode 档案卡；档案卡里的数据块指针存块编号 100、101、102，凭它找到真正装内容的数据块。两套编号各管一跳。</desc>
+      <defs>
+        <marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <text x="450" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#152238">两套编号，各管一跳（别把它们当成一回事）</text>
+
+      <rect x="30" y="55" width="240" height="205" rx="12" fill="#eef3fb" stroke="#bcd2ff" stroke-width="1.5"/>
+      <text x="150" y="85" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">① 目录条目</text>
+      <rect x="50" y="105" width="200" height="42" rx="7" fill="#fff" stroke="#bcd2ff"/>
+      <text x="150" y="132" text-anchor="middle" font-size="14" font-family="monospace" fill="#2563eb" font-weight="700">a.txt → 1001</text>
+      <text x="150" y="175" text-anchor="middle" font-size="12.5" fill="#3b4c66">这里的 1001 是 inode 编号</text>
+      <text x="150" y="200" text-anchor="middle" font-size="12.5" fill="#6c7d96">不是数据块的编号</text>
+      <text x="150" y="235" text-anchor="middle" font-size="12" fill="#6c7d96">目录只存"名字 → 编号"</text>
+
+      <line x1="272" y1="150" x2="336" y2="150" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ai)" fill="none"/>
+      <text x="304" y="128" text-anchor="middle" font-size="11" fill="#2563eb">凭 1001 找卡</text>
+
+      <rect x="340" y="55" width="230" height="205" rx="12" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="455" y="85" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">② inode 档案卡</text>
+      <text x="455" y="112" text-anchor="middle" font-size="12" fill="#2563eb" font-weight="700">卡号 = 1001（和目录里同一个）</text>
+      <text x="455" y="139" text-anchor="middle" font-size="11.5" fill="#6c7d96">元数据：权限 / 大小 / 时间…</text>
+      <rect x="352" y="154" width="206" height="44" rx="7" fill="#fff" stroke="#2563eb"/>
+      <text x="455" y="181" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f9b73">指针 = 100, 101, 102</text>
+      <text x="455" y="218" text-anchor="middle" font-size="12" fill="#3b4c66">指针里装的是「块编号」</text>
+      <text x="455" y="243" text-anchor="middle" font-size="11.5" fill="#6c7d96">卡上写着内容在哪儿</text>
+
+      <line x1="572" y1="150" x2="636" y2="150" stroke="#0f9b73" stroke-width="1.5" marker-end="url(#ai)" fill="none"/>
+      <text x="604" y="128" text-anchor="middle" font-size="11" fill="#0f9b73">凭块号找内容</text>
+
+      <rect x="640" y="55" width="230" height="205" rx="12" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/>
+      <text x="755" y="85" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">③ 数据块 Data Block</text>
+      <rect x="660" y="105" width="190" height="42" rx="7" fill="#fff" stroke="#0f9b73"/>
+      <text x="755" y="132" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f9b73">块 100 / 101 / 102</text>
+      <text x="755" y="175" text-anchor="middle" font-size="12.5" fill="#3b4c66">这才是装内容的格子</text>
+      <text x="755" y="200" text-anchor="middle" font-size="12.5" fill="#6c7d96">内容：hello</text>
+      <text x="755" y="235" text-anchor="middle" font-size="12" fill="#6c7d96">100/101/102 才是块编号</text>
+
+      <text x="450" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#152238">目录里的 1001 = 卡的编号；卡里的 100/101/102 = 数据块的编号</text>
+      <text x="450" y="316" text-anchor="middle" font-size="12.5" fill="#6c7d96">两个编号数值上毫无关系：一个用来找卡，一个用来找内容</text>
+    </svg>
+    <figcaption>箭头所指的 1001 是 inode 编号；数据块另有自己的编号（100/101/102），记在 inode 卡的指针里。</figcaption>
+  </figure>
+
+  <h3>两套编号的关系：两跳接力</h3>
+  <table>
+    <thead><tr><th>对比项</th><th>inode 编号 Inode Number</th><th>数据块编号 Block Number</th></tr></thead>
+    <tbody>
+      <tr><td>本例数值</td><td>1001</td><td>100、101、102</td></tr>
+      <tr><td>是什么</td><td>档案卡的编号，文件的身份证</td><td>磁盘格子的编号，内容的位置</td></tr>
+      <tr><td>谁存着它</td><td>目录条目里（a.txt → 1001）</td><td>inode 卡的"数据块指针"里</td></tr>
+      <tr><td>用来干嘛</td><td>凭它找到那张卡（第一跳）</td><td>凭它找到装内容的格子（第二跳）</td></tr>
+      <tr><td>会变吗</td><td>文件一生不变，改名也不变</td><td>内容增长、重写后可能变</td></tr>
+      <tr><td>两者关系</td><td colspan="2">两跳接力、数值无关：1001 帮你找到卡，卡里的 100/101/102 帮你找到内容</td></tr>
+    </tbody>
+  </table>
+  <div class="note d"><span class="tag">打个比方</span>目录像一块<b>取件码牌</b>（1001），凭它找到<b>快递柜</b>（inode 卡）；柜门上贴着纸条"内容在 100、101、102 号格子"，你按这个号去<b>货架</b>（数据块）拿东西。取件码 1001 和货架号 100/101/102 是两套编号，不该混为一谈。</div>
+
+  <h3>这一分，顺手解决了三个麻烦</h3>
+  <ol class="steps">
+    <li><b>麻烦 2 解决</b>：目录只维护映射，不再堆属性，变得紧凑、查找更快。</li>
+    <li><b>麻烦 3 解决</b>：改名只换目录里那行的名字，inode 卡片一动不动——所以 Linux 重命名特别快。</li>
+    <li><b>删除有章法</b>：删名字只擦掉目录那一行；指向它的名字数减 1，归零且没人打开时，才回收这张卡和数据块（回收：把它们标记为空闲，可以分给别的文件用）。</li>
+  </ol>
+  <div class="note ok"><span class="tag">回头看麻烦 1</span>麻烦 1（一份数据想要两个名字）也在这套设计里找到了答案：目录里完全可以再写一行名字，指向同一个编号，两个名字便共用一份数据。</div>
+</section>
+
+<section id="access">
+  <div class="chapter"><div class="num">3</div><div class="label">第 3 站 · THE LOOKUP</div></div>
+  <h2>现在，把访问文件的过程走一遍</h2>
+  <p class="say">地基打好了，我们来看一次完整的读取。当你在终端敲下 <b>cat a.txt</b>，系统并不是"直接看到内容"，而是规规矩矩走三步。</p>
+  <figure>
+    <svg viewBox="0 0 900 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>访问文件的三步</title>
+      <desc>系统先查目录得到 inode 编号，再读 inode 里的数据块指针，最后从数据块取出内容。</desc>
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <g font-family="monospace" font-size="13" fill="#152238">
+        <rect x="35" y="60" width="215" height="70" rx="10" fill="#eef3fb" stroke="#bcd2ff" stroke-width="1.5"/>
+        <text x="142" y="88" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700">第 1 步 · 查目录</text>
+        <text x="142" y="112" text-anchor="middle">a.txt → 编号 1001</text>
+        <rect x="330" y="60" width="235" height="70" rx="10" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="447" y="88" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700">第 2 步 · 读档案卡</text>
+        <text x="447" y="112" text-anchor="middle">1001 的指针 → 块 100</text>
+        <rect x="645" y="60" width="215" height="70" rx="10" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/>
+        <text x="752" y="88" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700">第 3 步 · 取内容</text>
+        <text x="752" y="112" text-anchor="middle">块 100 → "hello"</text>
+      </g>
+      <line x1="252" y1="95" x2="326" y2="95" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a1)" fill="none"/>
+      <line x1="567" y1="95" x2="641" y2="95" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a1)" fill="none"/>
+      <text x="450" y="175" text-anchor="middle" font-size="13" fill="#6c7d96">记住这三步：两种链接都要走这条路，只是各自在某一站换了个走法</text>
+    </svg>
+    <figcaption>第 1 步"查目录"给什么，决定了后面走向哪里。</figcaption>
+  </figure>
+
+  <h3>亲眼看看编号</h3>
+  <div class="codelabel">查看 inode 编号</div>
+<pre>echo "hello" &gt; a.txt   <span class="cm">  # 创建一个文件 a.txt，写入 hello（&gt; 为覆盖写入）</span>
+ls -li a.txt            <span class="cm"> # -l 长格式 + -i 显示编号；第一列就是 inode 编号，如 1001</span></pre>
+</section>
+
+<section id="fs">
+  <div class="chapter"><div class="num">4</div><div class="label">第 4 站 · TERRITORY</div></div>
+  <h2>编号只在"自己的地盘"里有效</h2>
+  <p class="say">讲硬链接之前，还差一块拼图。我们一直说"编号 1001 指向一张卡"——可磁盘上不止一块空间。先弄明白两件事：<b>分区（Partition）</b>和<b>文件系统（File System）</b>。</p>
+
+  <h3>分区：把一块磁盘切成几块独立区域</h3>
+  <p class="say">一块物理磁盘可以切成几段，每段当作独立的空间来用，这就是<b>分区（Partition）</b>。像一栋楼隔成几套房子，每套有自己的门牌号体系，A 套的 101 和 B 套的 101 不是同一个房间。</p>
+
+  <h3>文件系统：在一块分区上铺一套管理规则</h3>
+  <p class="say">一块分区要能存文件，得先"格式化"，也就是在上面铺一套管理规则——格子怎么编、档案卡怎么编、目录怎么组织。这套规则叫<b>文件系统（File System）</b>，常见的有 ext4、xfs、NTFS。<b>关键点：每套文件系统有自己独立的一套 inode 编号。</b></p>
+
+  <figure>
+    <svg viewBox="0 0 900 310" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>两个分区各有独立编号体系</title>
+      <desc>磁盘切成分区A和分区B，各铺一套文件系统，两者都有 inode 1001 但指向各自的数据块，互不相认。</desc>
+      <text x="450" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#152238">一块磁盘 → 两个分区 → 两套独立的编号体系</text>
+
+      <rect x="35" y="50" width="385" height="205" rx="12" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="227" y="80" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">分区 A · 文件系统 A（如 ext4）</text>
+      <text x="227" y="106" text-anchor="middle" font-size="12.5" fill="#6c7d96">自己的一套 inode 编号表</text>
+      <rect x="65" y="122" width="325" height="48" rx="8" fill="#fff" stroke="#2563eb"/>
+      <text x="227" y="151" text-anchor="middle" font-size="13" font-family="monospace" fill="#152238">a.txt → inode 1001 → 块 100</text>
+      <text x="227" y="198" text-anchor="middle" font-size="12.5" fill="#3b4c66">这里的 1001 指向 A 分区的卡</text>
+      <text x="227" y="226" text-anchor="middle" font-size="12" fill="#2563eb">编号只在 A 的地盘里有意义</text>
+
+      <line x1="440" y1="55" x2="440" y2="250" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="462" y="160" text-anchor="middle" font-size="12" fill="#dc2626" transform="rotate(90 462 160)">边界：编号不通用</text>
+
+      <rect x="480" y="50" width="385" height="205" rx="12" fill="#fff2e8" stroke="#ea580c" stroke-width="1.5"/>
+      <text x="672" y="80" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">分区 B · 文件系统 B（如 xfs）</text>
+      <text x="672" y="106" text-anchor="middle" font-size="12.5" fill="#6c7d96">另一套独立的 inode 编号表</text>
+      <rect x="510" y="122" width="325" height="48" rx="8" fill="#fff" stroke="#ea580c"/>
+      <text x="672" y="151" text-anchor="middle" font-size="13" font-family="monospace" fill="#152238">b.txt → inode 1001 → 块 500</text>
+      <text x="672" y="198" text-anchor="middle" font-size="12.5" fill="#3b4c66">这里的 1001 指向 B 分区的卡</text>
+      <text x="672" y="226" text-anchor="middle" font-size="12" fill="#ea580c">编号只在 B 的地盘里有意义</text>
+
+      <text x="450" y="282" text-anchor="middle" font-size="13.5" font-weight="700" fill="#152238">两个 1001 长得一样，却各指各的卡、各管各的数据</text>
+      <text x="450" y="303" text-anchor="middle" font-size="12.5" fill="#6c7d96">编号不是全局的——这是理解"为什么不能跨分区"的钥匙</text>
+    </svg>
+    <figcaption>编号 1001 在 A、B 两区都可能出现，但指向完全不同的档案卡。</figcaption>
+  </figure>
+
+  <div class="note warn"><span class="tag">关键结论</span><b>编号只在它所属的文件系统（分区）内有意义。</b>出了这个地盘，"1001"这个数字就可能被另一套系统解释成完全不同的文件。</div>
+
+  <h3>各分区怎么拼成"一棵树"？挂载点</h3>
+  <p class="say">还有最后一个前置概念。虽然每个分区各有自己的编号体系，但你在 Linux 里看到的目录却是<b>一棵统一的树（Directory Tree）</b>，从根 <b>/</b> 出发。别的分区想加入这棵树，就得"接"到树上的某个目录，这个接入位置叫<b>挂载点（Mount Point）</b>，这个动作叫<b>挂载（Mount）</b>。</p>
+  <figure>
+    <svg viewBox="0 0 900 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>分区通过挂载点拼成一棵目录树</title>
+      <desc>根目录 / 下有 /home 属于分区A，/mnt/data 是挂载点接入分区B，整棵树把多个文件系统串成一条路径。</desc>
+      <defs>
+        <marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <text x="450" y="28" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">一棵目录树，串起多个文件系统</text>
+
+      <rect x="375" y="48" width="150" height="40" rx="8" fill="#152238"/>
+      <text x="450" y="74" text-anchor="middle" font-size="14" font-family="monospace" fill="#fff">/ （根目录）</text>
+      <line x1="450" y1="90" x2="450" y2="112" stroke="#6c7d96" stroke-width="1.5" fill="none"/>
+      <line x1="225" y1="112" x2="675" y2="112" stroke="#6c7d96" stroke-width="1.5" fill="none"/>
+      <line x1="225" y1="112" x2="225" y2="134" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#am)" fill="none"/>
+      <line x1="675" y1="112" x2="675" y2="134" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#am)" fill="none"/>
+
+      <rect x="90" y="138" width="270" height="130" rx="11" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="225" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#152238">/home（分区 A）</text>
+      <text x="225" y="193" text-anchor="middle" font-size="12.5" fill="#6c7d96">/home/user/a.txt</text>
+      <text x="225" y="220" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#2563eb">inode 1001 → 块 100</text>
+      <text x="225" y="250" text-anchor="middle" font-size="12" fill="#6c7d96">文件系统 A 的地盘</text>
+
+      <rect x="540" y="138" width="270" height="130" rx="11" fill="#fff2e8" stroke="#ea580c" stroke-width="1.5"/>
+      <text x="675" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#152238">/mnt/data（挂载点）</text>
+      <text x="675" y="193" text-anchor="middle" font-size="12.5" fill="#6c7d96">分区 B 挂在这里</text>
+      <text x="675" y="220" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#ea580c">/mnt/data/b.txt</text>
+      <text x="675" y="250" text-anchor="middle" font-size="12" fill="#6c7d96">跨过这个点，就进了文件系统 B</text>
+
+      <text x="450" y="290" text-anchor="middle" font-size="13" fill="#6c7d96">路径 /mnt/data/b.txt 从 / 出发，走到挂载点自然进入另一个分区——路径是全局的，编号是局部的</text>
+    </svg>
+    <figcaption>挂载点把不同的文件系统接到同一棵目录树上，因此一条路径可以跨越分区。</figcaption>
+  </figure>
+
+  <div class="note"><span class="tag">一个命令</span><b>df -h</b> 可以看到系统里有哪些分区、各自挂在哪个"挂载点"、文件系统类型是什么；<b>ls -i</b> 显示的编号，只在当前文件系统的目录里可比。</div>
+</section>
+
+<section id="hard">
+  <div class="chapter"><div class="num">5</div><div class="label">第 5 站 · HARD LINK</div></div>
+  <p class="lead">地基到这里就打完了：数据块、inode、目录、分区和目录树，都讲清楚了。是时候回头捡起第 1 站就搁下、一直没动的那件事——<b>麻烦 1：一份数据想要两个名字</b>。当时用朴素方案做不到，现在有了 inode，办法就摆在眼前。能想到的路不止一条，先看最直接的一种。</p>
+  <h2>一份数据，想要两个名字：硬链接（Hard Link）</h2>
+  <p class="say">既然目录里写的只是"名字 → 编号"，那我再写一行名字、填同一个编号，不就行了？于是 <b>a.txt</b> 和 <b>b.txt</b> 都指向 1001，谁也不是谁的"原件"。<b style="color:var(--hard)">这种"多个名字共享同一张 inode 卡"的做法，正式名字叫硬链接（Hard Link）。</b>到这里，"硬链接"这个词才第一次登场——你会发现它不过是前面推理的自然结果。注意硬链接认的是 inode：目录虽然也有 inode，但<b>系统不允许用户给目录建硬链接</b>（原因见下文）。</p>
+
+  <figure>
+    <svg viewBox="0 0 900 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>两个名字指向同一个 inode</title>
+      <desc>a.txt 和 b.txt 两条目录记录都指向 inode 1001，再指向同一个数据块。</desc>
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="60" y="42" width="200" height="46" rx="9" fill="#eef3fb" stroke="#bcd2ff" stroke-width="1.5"/>
+      <text x="160" y="71" text-anchor="middle" font-size="14" font-family="monospace" fill="#152238">a.txt</text>
+      <rect x="60" y="150" width="200" height="46" rx="9" fill="#eef3fb" stroke="#bcd2ff" stroke-width="1.5"/>
+      <text x="160" y="179" text-anchor="middle" font-size="14" font-family="monospace" fill="#152238">b.txt</text>
+      <line x1="262" y1="65" x2="398" y2="100" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a2)" fill="none"/>
+      <line x1="262" y1="173" x2="398" y2="138" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a2)" fill="none"/>
+      <rect x="400" y="85" width="220" height="68" rx="11" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="510" y="112" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">同一张卡 · 编号 1001</text>
+      <text x="510" y="136" text-anchor="middle" font-size="12.5" fill="#2563eb">指向它的名字数 = 2</text>
+      <line x1="622" y1="119" x2="688" y2="119" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a2)" fill="none"/>
+      <rect x="690" y="85" width="175" height="68" rx="11" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/>
+      <text x="777" y="112" text-anchor="middle" font-size="13.5" font-weight="700" fill="#152238">唯一数据块</text>
+      <text x="777" y="136" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#0f9b73">"hello"</text>
+      <text x="450" y="232" text-anchor="middle" font-size="13" fill="#6c7d96">两个名字地位完全相同</text>
+    </svg>
+    <figcaption>两张目录记录，一张卡，一份数据。这就是硬链接的全部秘密。</figcaption>
+  </figure>
+
+  <h3>那个"指向它的名字数"，现在可以正式介绍了</h3>
+  <p class="say">回忆第 2 站那张 inode 卡：卡上除了属性和一个块号清单，还记着一个数字，它的正式名字叫<b>链接计数（Link Count）</b>。每多一个名字指向这张卡，它 +1；每删掉一个名字，它 −1。<b>只有当它变成 0、且没有程序正打开着它，系统才回收数据。</b></p>
+  <figure>
+    <svg viewBox="0 0 900 190" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>链接计数变化</title>
+      <desc>创建 a.txt 计数为 1，ln 创建 b.txt 计数加一为 2，删除 a.txt 减一为 1，删除 b.txt 归零数据释放。</desc>
+      <defs>
+        <marker id="a2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <g text-anchor="middle">
+        <rect x="35" y="55" width="175" height="76" rx="10" fill="#fff" stroke="#bcd2ff" stroke-width="1.5"/>
+        <text x="122" y="82" font-size="12.5" fill="#6c7d96">echo &gt; a.txt</text>
+        <text x="122" y="112" font-size="20" font-weight="700" fill="#152238">计数 1</text>
+        <rect x="255" y="55" width="175" height="76" rx="10" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="342" y="82" font-size="12.5" fill="#6c7d96">ln a.txt b.txt</text>
+        <text x="342" y="112" font-size="20" font-weight="700" fill="#2563eb">计数 2 · +1</text>
+        <rect x="475" y="55" width="175" height="76" rx="10" fill="#fff" stroke="#bcd2ff" stroke-width="1.5"/>
+        <text x="562" y="82" font-size="12.5" fill="#6c7d96">rm a.txt</text>
+        <text x="562" y="112" font-size="20" font-weight="700" fill="#152238">计数 1 · −1</text>
+        <rect x="695" y="55" width="170" height="76" rx="10" fill="#fdecec" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="780" y="82" font-size="12.5" fill="#6c7d96">rm b.txt</text>
+        <text x="780" y="112" font-size="20" font-weight="700" fill="#dc2626">计数 0 · 释放</text>
+      </g>
+      <line x1="212" y1="93" x2="252" y2="93" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a2b)" fill="none"/>
+      <line x1="432" y1="93" x2="472" y2="93" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a2b)" fill="none"/>
+      <line x1="652" y1="93" x2="692" y2="93" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a2b)" fill="none"/>
+    </svg>
+    <figcaption>删任何一个名字都只是撕标签；最后一张被撕掉，数据才真正消失。</figcaption>
+  </figure>
+
+  <p class="say">硬链接能做什么、不能做什么，归纳为下面四条。</p>
+
+  <h3>硬链接的四条铁律</h3>
+  <p class="say">先看它擅长的两条，都由"多个名字指向同一张卡"这一点直接推出：</p>
+  <div class="card h">
+    <ul class="clean">
+      <li>共用同一张卡与同一份数据，改任意一个，另一个同步变化。</li>
+      <li>删除其中一个名字，文件不会消失——靠链接计数维持。</li>
+    </ul>
+  </div>
+  <p class="say">再看它做不到的两条：</p>
+  <div class="card h">
+    <ul class="clean">
+      <li><span class="no">✗</span> 不能跨文件系统 / 分区：硬链接靠 inode 编号找卡，而编号只在自己那套文件系统里有意义。跨出这套系统，同一个编号可能指向别的文件，就找不到原来那张卡了。</li>
+      <li><span class="no">✗</span> 不能链接目录：目录结构要保持树形，避免成环，下面细讲。</li>
+    </ul>
+  </div>
+
+  <h3>为什么目录不能建硬链接</h3>
+  <p class="say">装着某个目录的上一层目录，叫它的<b>父目录</b>。每个目录里还有两个特殊条目：<b>.</b> 代表自己，<b>..</b> 代表父目录。先把这两个放在一边，只看普通名字，Linux 的目录结构是<b>一棵树</b>：除了根目录 /，每个目录只在一个父目录里有一个名字。从任何目录往上走，只有一条路，终点是 /。</p>
+  <div class="note h"><span class="tag">原因</span>给目录建硬链接，就能在别的目录里给它再添一个名字，于是它有了多个父目录。如果添名字的地方是它自己，或它下面的某一层子目录（例如在 /p/a/b 里给 /p/a 添名字），从它往下走就会绕回它自己，这就是<b>环</b>。要只挡住成环的情况，检查代价很高，所以 Linux 一律禁止。</div>
+
+  <p class="say"><b>一般情况：一个目录有了两个父目录。</b>“父目录是谁”，看的是哪个目录的清单里写着它的名字。建硬链接就是在某张清单里再写一行，填同一个 inode 编号。假如 <b>ln /p/a /q/a2</b> 能成功（设 a 的编号是 3001）：</p>
+<pre>/p 的清单：  a  → 3001
+/q 的清单：  a2 → 3001    <span class="cm"># 新增的一行</span></pre>
+  <p class="say">目录本体仍然只有一个，但 /p 和 /q 都装着它，两个名字没有主次。可是 <b>..</b> 只能指向一个父目录。这会造成混乱，不过更大的麻烦是下面的特殊情况。</p>
+
+  <div class="note"><span class="tag">如果新名字写在同一张清单里呢</span>例如 <b>ln /p/a /p/a2</b>：父目录仍然只有 /p，这条命令本身不会造出第二个父目录，也不会成环。但只要接着执行 <b>mv /p/a2 /q/a2</b>，两个父目录就出现了；执行 <b>mv /p/a2 /p/a/loop</b>，环也出现了。要只允许“同目录硬链接”，移动和删除目录时都得增加特殊检查，备份、搜索程序还要避免把同一目录处理两遍。而同目录起别名用 <b>ln -s a a2</b> 就够了，所以 Linux 不区分位置，一律禁止。</div>
+
+  <p class="say"><b>特殊情况：新名字放在它自己或它的子目录里，形成环。</b>“a 的内部”指从 a 出发一层层往下能走到的地方：a 本身、a 的子目录 b、b 的子目录，依此类推。/p 和 /q 不在其中。如果把新名字添在 b 里：</p>
+<pre>mkdir -p /p/a/b           <span class="cm"> # p 里面有 a，a 里面有 b</span>
+ln /p/a /p/a/b/loop       <span class="cm"> # 假设能成功：b 里的 loop 就是 a 本身（实际会报错）</span></pre>
+  <div class="note h"><span class="tag">为什么要“往下走”</span>只是<b>访问</b> /q/a2 的话，找到 a 就够了。往下走是为了<b>检查会不会成环</b>：环就是从一个目录一层层往下走，又回到了它自己。用下面这棵树对比（两条 ln 都是假设能成功）：</div>
+<pre>/
+├── p
+│   └── a          <span class="cm"> # 要添名字的目录</span>
+│       └── b      <span class="cm"> # 在 a 内部</span>
+│           └── c  <span class="cm"> # 也在 a 内部</span>
+└── q              <span class="cm"> # 在 a 外部</span></pre>
+  <p class="say"><b>名字添在 q 里</b>（ln /p/a /q/a2）：从 q 进入 a2（就是 a），再往下是 b、c，然后到底了。不会回到 a，也不会回到 q，没有环。</p>
+  <p class="say"><b>名字添在 b 里</b>（ln /p/a /p/a/b/loop）：a → b → loop（就是 a）→ b → loop → ……可以永远走下去。</p>
+  <p class="say">真正需要一层层往下走的，是 <b>find</b>（查找文件）、<b>du</b>（统计大小）和备份程序。它们要把 a 里面的东西全部看一遍，所以环会给它们带来麻烦。</p>
+
+  <p class="say">环会带来两个后果。</p>
+  <p class="say"><b>后果一：路径走不到头。</b>/p/a/b/loop/b/loop/b/…… 可以一直写下去。查找、备份、统计大小这些逐层遍历的程序，都必须记住走过哪些目录，否则就会一直兜圈子。</p>
+  <p class="say"><b>后果二：链接计数失灵。</b>现实中，非空目录不能用 rmdir 删除。但既然目录有了多个名字，系统就得像对普通文件那样，允许只摘掉其中一个。假设我们摘掉了 p 里的名字 a：b 里的 loop 还指着 a，计数不归零；a 里的名字 b 还指着 b。两者谁都不会被回收，可从 / 出发已经走不到它们了。链接计数只知道“还有几个引用”，不知道“这些引用能不能从根目录走到”。</p>
+  <figure>
+    <svg viewBox="0 0 900 190" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>目录硬链接造成的环和孤岛</title>
+      <defs><marker id="cyc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#dc2626" stroke-width="1.5"/></marker></defs>
+      <g fill="#eaf1ff" stroke="#2563eb"><rect x="90" y="60" width="120" height="44" rx="8"/><rect x="390" y="60" width="120" height="44" rx="8"/><rect x="690" y="60" width="120" height="44" rx="8"/></g>
+      <g text-anchor="middle" font-size="14" fill="#152238"><text x="150" y="87">目录 p</text><text x="450" y="87">目录 a</text><text x="750" y="87">目录 b</text><text x="300" y="68">名字 a（删掉后）</text><text x="600" y="68">名字 b</text></g>
+      <path d="M210 82H386" stroke="#6c7d96" stroke-dasharray="5 4" fill="none"/><text x="300" y="89" text-anchor="middle" font-size="22" fill="#dc2626">✕</text>
+      <path d="M510 82H686" stroke="#dc2626" fill="none" marker-end="url(#cyc)"/>
+      <path d="M750 106C720 165,480 165,450 108" stroke="#dc2626" fill="none" marker-end="url(#cyc)"/>
+      <text x="600" y="172" text-anchor="middle" font-size="14" fill="#dc2626">名字 loop</text>
+    </svg>
+    <figcaption>假想摘掉名字 a 之后：a 和 b 互相指着对方，却再也没有路能从 / 走到它们。</figcaption>
+  </figure>
+
+  <h3>只禁止成环，允许其他目录硬链接，行不行？</h3>
+  <p class="say">理论上行，难在<b>检查</b>。要把目录 X 挂到目录 Y 里面，只要 Y 就是 X 或位于 X 内部，就会成环。</p>
+  <div class="grid2">
+    <div class="card h"><h3>目录结构是树（现状）</h3>从 Y 沿 <b>..</b> 一路向上走到 /，看途中有没有 X。只有一条路，步数等于 Y 的深度。<b>mv /p/a /p/a/b/</b> 会被拒绝，防的就是成环。</div>
+    <div class="card s"><h3>目录可以有多个父目录</h3>向上的路会分叉，一个 <b>..</b> 记不全。要么另外维护所有父目录，再逐条向上查；要么把 X 里面的内容整个搜一遍找 Y。目录越多越慢，检查期间还要防止别人同时改动结构。</div>
+  </div>
+  <p class="say">保持树形，检查简单可靠，遍历和回收也不必处理环。这就是 Linux 禁止目录硬链接的理由，即使是 root 用户也不行。这是一种设计取舍，并非 inode 结构做不到：个别系统（如 macOS 的 HFS+）就在严格限制下支持过目录硬链接。</p>
+  <p class="say"><b>那 . 和 .. 不也是目录的硬链接吗？</b>可以这么看，它们确实计入链接计数，也在图上构成了回路。区别是它们的名字和含义固定，只由系统维护：遍历程序看到这两个名字直接跳过，删除目录时系统也知道它们不算“还有人在用”。用户随意起名的 loop，则无法只凭名字认出来。</p>
+  <div class="note"><span class="tag">软链接为什么可以指向目录</span>软链接是一个记着路径的独立文件，不增加目标目录的链接计数，也不改变它的父目录，所以不妨碍回收。程序能认出它是软链接，du 默认不跟进去。即使软链接绕成圈，系统解析路径时跟随到一定次数就会报错停止。</div>
+
+  <div class="codelabel">动手验证 · 每条命令附注释</div>
+<pre><span class="cm"># 创建文件 a.txt，写入内容</span>
+echo "hello" &gt; a.txt                  <span class="cm"> # &gt; 覆盖写入；文件不存在则新建</span>
+
+<span class="cm"># 给 a.txt 建一个硬链接 b.txt</span>
+ln a.txt b.txt                       <span class="cm">  # ln 已存在文件 新链接名：新增一条目录记录指向同一 inode，链接计数 +1</span>
+
+<span class="cm"># 验证：两个文件 inode 相同</span>
+ls -li a.txt b.txt                   <span class="cm">  # 第一列编号一致，倒数第二列为链接计数（此时为 2）</span>
+
+<span class="cm"># 修改 b.txt，观察 a.txt 同步变化</span>
+echo "world" &gt;&gt; b.txt                <span class="cm">  # &gt;&gt; 追加写入，改的是共享的数据块</span>
+cat a.txt                            <span class="cm">  # 输出 hello 与 world——两个名字看到同一份内容</span>
+
+<span class="cm"># 删掉文件名 a.txt，硬链接仍可用</span>
+rm a.txt                             <span class="cm">  # 链接计数 2→1，只是撕掉一张标签，数据还在</span>
+cat b.txt                            <span class="cm">  # 依然能读到内容，不会悬空</span>
+
+<span class="cm"># 试着给目录建硬链接（会失败）</span>
+mkdir test_dir                       <span class="cm">  # 新建一个测试目录</span>
+ln test_dir dir_hard                 <span class="cm">  # 报错：hard link not allowed for directory</span></pre>
+</section>
+
+<section id="soft">
+  <div class="chapter"><div class="num">6</div><div class="label">第 6 站 · SYMBOLIC LINK</div></div>
+  <h2>两道墙挡路：改写一张地址纸条（软链接 Symbolic Link / Symlink）</h2>
+  <p class="say">硬链接解决了"一份数据想要两个名字"，可它还有办不到的事——上一站最后两条铁律也不是随便写的，它们对应着两道过不去的墙，成因完全不同，得分开说。</p>
+
+  <h3>第一道墙：目标在别的分区</h3>
+  <p class="say">这个好理解。硬链接靠 inode 编号找卡，而编号只在自己那套文件系统里有意义（第 4 站）。跨出地盘，编号就对不上号了。</p>
+
+  <h3>第二道墙：想给长目录起个短名字</h3>
+  <p class="say">这是另一个完全不同的需求。有些目录路径很深，比如 <b>/opt/demo/longpath</b>，每次敲都很费劲，你想给它起个短名字，比如 <b>~/shortcut</b>，一点就到。</p>
+  <p class="say">这件事硬链接办不到，因为 Linux 不允许给目录建硬链接（原因见第 5 站）。</p>
+  <p class="say">换个思路：不往目录里加"指向同一张卡"的名字了，而是<b>单独造一个小文件</b>，它有自己<b>专属的 inode</b>——这点和硬链接截然不同，硬链接是几个名字共用一张卡，软链接却是另立门户、自己单独占一张卡；里面不存数据，只存一句话——"请去 /home/user/a.txt 拿文件"。访问它时，系统先读这句话，再顺着地址去找。<b style="color:var(--soft)">这种"存路径的独立小文件"，正式名字叫软链接（Symbolic Link / Symlink），也叫符号链接。</b></p>
+  <div class="note s"><span class="tag">根本区别</span>硬链接与被链接的文件<b>共用</b> inode；软链接拥有自己的<b>专属</b> inode，里面记着指向那个文件的路径。</div>
+
+  <figure>
+    <svg viewBox="0 0 900 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>软链接是存路径的独立文件</title>
+      <desc>link_a.txt 是独立小文件，有自己的 inode，内部存路径字符串，读取时跳转到目标 a.txt。</desc>
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="40" y="60" width="250" height="130" rx="12" fill="#fff2e8" stroke="#ea580c" stroke-width="1.5"/>
+      <text x="165" y="90" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">link_a.txt（软链接）</text>
+      <text x="165" y="114" text-anchor="middle" font-size="12.5" fill="#6c7d96">独立 inode · 编号 2099</text>
+      <rect x="70" y="132" width="190" height="40" rx="7" fill="#fff" stroke="#ea580c"/>
+      <text x="165" y="158" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#ea580c">"/home/user/a.txt"</text>
+      <line x1="292" y1="125" x2="398" y2="125" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a3)" fill="none"/>
+      <text x="345" y="112" text-anchor="middle" font-size="12" fill="#ea580c">读出路径 → 跳转</text>
+      <rect x="400" y="60" width="215" height="130" rx="12" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="507" y="90" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">a.txt（目标）</text>
+      <text x="507" y="114" text-anchor="middle" font-size="12.5" fill="#6c7d96">inode 编号 1001</text>
+      <line x1="507" y1="130" x2="507" y2="152" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a3)" fill="none"/>
+      <text x="507" y="172" text-anchor="middle" font-size="12.5" fill="#6c7d96">数据块 "hello"</text>
+      <text x="690" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#152238">编号不同</text>
+      <text x="690" y="138" text-anchor="middle" font-size="12.5" fill="#ea580c">→ 两个独立文件</text>
+      <text x="450" y="230" text-anchor="middle" font-size="13" fill="#6c7d96">软链接认的是"路径文字"，不是编号</text>
+    </svg>
+    <figcaption>纸条和手稿是两个独立文件，编号不同。这是它与硬链接最根本的差别。</figcaption>
+  </figure>
+
+  <div class="note ok"><span class="tag">一个关键能力</span>软链接<b>可以跨文件系统、跨分区</b>——这正是硬链接做不到、而它擅长的事。原因在于两者存的东西根本不同：硬链接存的是"编号 1001"，编号只在自己那套文件系统里有意义（第 4 站），出了地盘就找不到同一张卡；软链接存的是一段<b>路径</b>，而路径是在第 4 站那棵统一的目录树上从 <b>/</b> 出发的全局地址——走到挂载点就自然进入另一个分区。一个认局部编号，一个认全局路径，这就是分水岭。</div>
+
+  <h3>跨分区的实例：认路径，不认编号</h3>
+  <p class="say">举个具体例子：分区 A 挂在 <b>/home</b>，分区 B 挂在挂载点 <b>/mnt/data</b>（第 4 站那张图）。在 A 里建一个软链接指向 B 里的文件：</p>
+  <div class="codelabel">软链接跨文件系统示例</div>
+<pre>ln -s /mnt/data/b.txt /home/user/link_to_b   <span class="cm"> # 软链接放在分区A的 /home/user/，纸条上写的是分区B里的绝对路径</span>
+cat /home/user/link_to_b                     <span class="cm"> # 系统读纸条→从 / 出发沿路径走→到 /mnt/data 挂载点进入分区B→读到 b.txt</span>
+<span class="cm"># 若换成硬链接 ln /mnt/data/b.txt /home/user/hard_to_b 会直接报错：</span>
+<span class="cm"># Invalid cross-device link——因为跨设备的编号互不相认</span></pre>
+  <p class="say">注意：软链接"能跨"靠的是路径能穿过挂载点，<b>不是</b>因为它记录了对方的文件系统类型。所以它依然怕<b>路径变化</b>——目标被移动、改名，或挂载点换了位置，纸条上的地址就失效了。</p>
+
+  <h3>软链接的六条特点</h3>
+  <div class="card s">
+    <ul class="clean">
+      <li>是独立文件，有自己<b>专属的 inode</b>（不与目标共用）；内部存的是目标路径，不是目标的数据。</li>
+      <li><span class="yes">✓</span> 可以跨文件系统、跨分区。</li>
+      <li><span class="yes">✓</span> 可以给目录做软链接（最常见的"快捷方式"）。</li>
+      <li>删掉 a.txt 这个文件名，软链接就失效，变成<b>悬空链接（Dangling Link）</b>。</li>
+      <li>a.txt 被移动或改名，路径变了，软链接也会失效。</li>
+      <li>不会改变 a.txt 的链接计数（它是独立文件）。</li>
+    </ul>
+  </div>
+
+  <div class="codelabel">创建与验证</div>
+<pre>ln -s /home/user/a.txt link_a.txt   <span class="cm"> # ln -s 目标路径 链接名；-s 即 symbolic（符号的）</span>
+ls -li a.txt link_a.txt             <span class="cm"> # 二者 inode 不同，证明软链接是独立文件</span>
+ls -l link_a.txt                    <span class="cm"> # 显示 link_a.txt -&gt; /home/user/a.txt，开头标识为 l</span>
+cat link_a.txt                      <span class="cm"> # 系统读出路径再跳转，读到目标内容 hello</span></pre>
+</section>
+
+<section id="delete">
+  <div class="chapter"><div class="num">7</div><div class="label">第 7 站 · THE TEST</div></div>
+  <h2>删掉文件名：为什么一个活着，一个死了？</h2>
+  <p class="say">硬链接和软链接都讲过了，来看最见分晓的一幕。删掉 a.txt，删的只是三级结构最顶上那个文件名，卡片和数据并没被这一刀碰到。同样删一下，硬链接安然无恙，软链接立刻变成废纸条。点一下按钮，亲眼看看。</p>
+  <div class="demo-controls">
+    <button id="btnDel" class="primary">▶ 删掉文件名 a.txt</button>
+    <button id="btnRst">↺ 重置</button>
+  </div>
+  <div class="stage-grid">
+    <div class="stage h" id="stH">
+      <h4>硬链接 b.txt · 撕标签</h4>
+      <div class="chain">
+        <div class="node-row"><span class="node" id="hName">a.txt</span><span class="arrow">＋</span><span class="node" id="hName2">b.txt</span><span class="arrow">→</span><span class="node inode">inode 1001</span></div>
+        <div class="node-row"><span class="arrow">→</span><span class="node data" id="hData">数据块 "hello"</span></div>
+      </div>
+      <div class="result" id="hRes">现状：两张标签指向同一 inode，链接计数 2</div>
+    </div>
+    <div class="stage s" id="stS">
+      <h4>软链接 link_a.txt · 撕纸条的目标</h4>
+      <div class="chain">
+        <div class="node-row"><span class="node soft">link_a.txt</span><span class="arrow">⇢ 路径</span><span class="node" id="sTarget">a.txt</span><span class="arrow">→</span><span class="node data" id="sData">数据块</span></div>
+        <div class="node-row"><span class="node soft" id="sPath">纸条上写着: /home/user/a.txt</span></div>
+      </div>
+      <div class="result" id="sRes">现状：纸条上的地址有效，跳转成功</div>
+    </div>
+  </div>
+  <div class="note warn" style="margin-top:18px"><span class="tag">为什么</span>关键在于删掉的只是<b>文件名 a.txt</b>。<b>硬链接</b>拿着编号直接找数据，撕掉一个标签，档案卡和数据都还在。<b>软链接</b>只记了一条通往 a.txt 的路径，文件名没了，路径指向空气——纸条还在，地址却成了空地址。</div>
+  <div class="note ok"><span class="tag">还能救</span>如果之后在同样路径<b>重建同名文件</b>，软链接会自动恢复可用——因为纸条上的路径字符串没变，只是这次它又能找到东西了。</div>
+</section>
+
+<section id="relative">
+  <div class="chapter"><div class="num">8</div><div class="label">第 8 站 · THE TRAP</div></div>
+  <h2>相对路径：软链接最容易踩的坑</h2>
+  <p class="say">写软链接时，目标路径可以写绝对路径（Absolute Path），也可以写相对路径（Relative Path）。坑就出在<b>相对路径（Relative Path）</b>上——它是相对于"软链接所在的目录"来解析的，不是你敲命令时所在的目录。</p>
+  <figure>
+    <svg viewBox="0 0 900 280" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>相对路径解析基准</title>
+      <desc>软链接写在 /home/user/ 目录，目标写相对路径 a.txt，解析时以软链接所在目录为基准。</desc>
+      <text x="450" y="28" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">命令：ln -s a.txt link.txt（在 /home/user/ 下执行）</text>
+      <rect x="40" y="55" width="380" height="185" rx="12" fill="#e7f7f1" stroke="#0f9b73" stroke-width="1.5"/>
+      <text x="230" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="#152238">正确理解 ✓</text>
+      <text x="230" y="112" text-anchor="middle" font-size="12.5" fill="#6c7d96">以软链接所在目录 /home/user/ 为基准</text>
+      <text x="230" y="146" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f9b73">/home/user/a.txt ← 找到目标</text>
+      <text x="230" y="178" text-anchor="middle" font-size="12.5" fill="#152238">把 link.txt 移到别的目录 → 相对路径错位 → 失效</text>
+      <text x="230" y="210" text-anchor="middle" font-size="12.5" fill="#6c7d96">长期使用 / 跨目录，请写绝对路径</text>
+      <rect x="480" y="55" width="380" height="185" rx="12" fill="#fdecec" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="670" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="#152238">错误理解 ✗</text>
+      <text x="670" y="112" text-anchor="middle" font-size="12.5" fill="#6c7d96">以为以"执行命令时的当前目录"为基准</text>
+      <text x="670" y="148" text-anchor="middle" font-size="13" font-family="monospace" fill="#dc2626">软链接里只存 "a.txt" 这五个字符</text>
+      <text x="670" y="180" text-anchor="middle" font-size="12.5" fill="#152238">它不知道你当时在哪个目录敲的命令</text>
+      <text x="670" y="212" text-anchor="middle" font-size="12.5" fill="#6c7d96">移动位置后，路径指向就错了</text>
+    </svg>
+    <figcaption>相对路径以"软链接所在目录"为基准，和 a.txt 写在哪儿无关。</figcaption>
+  </figure>
+  <div class="codelabel">推荐做法：跨目录、长期使用写绝对路径</div>
+<pre>ln -s a.txt link.txt                 <span class="cm"> # 相对路径：适合软链接与目标的相对位置固定时（如整个目录一起搬走）</span>
+ln -s /home/user/a.txt link.txt      <span class="cm"> # 绝对路径：从根目录 / 写起，最稳妥，推荐</span>
+<span class="cm"># 补充：~ 是 Shell 简写，代表当前用户家目录，Shell 会自动展开；</span>
+<span class="cm"># 内核本身不认识 ~，脚本里优先用绝对路径或 $HOME。</span></pre>
+  <div class="note"><span class="tag">目录软链接</span>进入目录软链接后，<b>pwd</b> 默认显示逻辑路径（<b>-L</b>），<b>pwd -P</b> 或 <b>realpath</b> 才给出真实物理路径。脚本里要真实路径，请用 <b>realpath</b>。</div>
+</section>
+
+<section id="compare">
+  <div class="chapter"><div class="num">9</div><div class="label">第 9 站 · SIDE BY SIDE</div></div>
+  <h2>一张表，把差别钉死</h2>
+  <table>
+    <thead><tr><th>对比项</th><th>硬链接 ln · Hard Link</th><th>软链接 ln -s · Symbolic Link</th></tr></thead>
+    <tbody>
+      <tr><td>本质</td><td>同一个 inode 的多个名字</td><td>独立小文件，里面存目标路径</td></tr>
+      <tr><td>inode</td><td>相同</td><td>不同</td></tr>
+      <tr><td>访问到的数据</td><td>同一份，直接经共用的 inode 到达</td><td>也是目标那一份，但经路径间接到达</td></tr>
+      <tr><td>识别依据</td><td>inode 编号</td><td>路径字符串</td></tr>
+      <tr><td>删掉文件名 a.txt</td><td>链接仍可用，不悬空</td><td>链接失效，悬空</td></tr>
+      <tr><td>跨文件系统</td><td><span class="no">✗ 不可以</span></td><td><span class="yes">✓ 可以</span></td></tr>
+      <tr><td>能否链接目录</td><td><span class="no">✗ 不可以</span></td><td><span class="yes">✓ 可以</span></td></tr>
+      <tr><td>修改内容</td><td>互相同步（同一份数据）</td><td>转发到 a.txt；自身路径不变</td></tr>
+      <tr><td>链接计数</td><td>+1 / −1</td><td>不影响</td></tr>
+      <tr><td>ls -l 标识</td><td><span class="en">-</span> 普通文件</td><td><span class="en">l</span> 链接文件</td></tr>
+      <tr><td>文件大小</td><td>与目标一致</td><td>等于路径字符串长度，很小</td></tr>
+      <tr><td>pwd 行为</td><td>不存在目录硬链接</td><td>默认逻辑路径，<span class="en">pwd -P</span> 显示物理路径</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-top:18px"><span class="tag">冷知识</span>在 ext4 等文件系统上，新建空目录的链接数是 <b>2</b>：父目录中的目录名算一个，它自己的 <b>.</b> 算一个。<b>..</b> 指向上级目录，计入上级目录的链接数。这些条目由文件系统自动维护（Btrfs 等实现有所不同）。</div>
+</section>
+
+<section id="choose">
+  <div class="chapter"><div class="num">10</div><div class="label">第 10 站 · WHICH ONE</div></div>
+  <h2>什么时候用哪个？</h2>
+  <p class="say">道理都懂了，落到实际该怎么选？跟着这张图走一遍。</p>
+  <figure>
+    <svg viewBox="0 0 900 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>软硬链接选择流程</title>
+      <desc>根据是否链接目录、是否跨分区、是否需要防止误删等条件，选择硬链接或软链接。</desc>
+      <defs>
+        <marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#6c7d96" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="330" y="42" width="240" height="48" rx="10" fill="#152238" stroke="#152238"/>
+      <text x="450" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">你要链接的是什么？</text>
+      <line x1="450" y1="92" x2="450" y2="118" stroke="#6c7d96" stroke-width="1.5" marker-end="url(#a7)" fill="none"/>
+      <rect x="300" y="120" width="300" height="46" rx="10" fill="#fff" stroke="#bcd2ff" stroke-width="1.5"/>
+      <text x="450" y="149" text-anchor="middle" font-size="13.5" fill="#152238">是目录，或要跨分区 / 跨磁盘？</text>
+      <line x1="330" y1="168" x2="210" y2="208" stroke="#ea580c" stroke-width="1.5" marker-end="url(#a7)" fill="none"/>
+      <line x1="570" y1="168" x2="690" y2="208" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a7)" fill="none"/>
+      <text x="262" y="185" text-anchor="middle" font-size="12.5" fill="#ea580c">是</text>
+      <text x="640" y="185" text-anchor="middle" font-size="12.5" fill="#2563eb">否</text>
+      <rect x="70" y="212" width="280" height="88" rx="11" fill="#fff2e8" stroke="#ea580c" stroke-width="1.5"/>
+      <text x="210" y="242" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">用软链接 ln -s</text>
+      <text x="210" y="268" text-anchor="middle" font-size="12.5" fill="#3b4c66">目录别名 · 版本切换 · 跨盘快捷方式</text>
+      <text x="210" y="288" text-anchor="middle" font-size="12.5" fill="#6c7d96">日常 Linux 里绝大多数"快捷方式"</text>
+      <rect x="550" y="212" width="280" height="88" rx="11" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="690" y="242" text-anchor="middle" font-size="14.5" font-weight="700" fill="#152238">看是否要防误删 / 多入口</text>
+      <text x="690" y="268" text-anchor="middle" font-size="12.5" fill="#3b4c66">是 → 硬链接 ln：多名字指向同一份数据</text>
+      <text x="690" y="288" text-anchor="middle" font-size="12.5" fill="#6c7d96">否 → 普通文件即可</text>
+    </svg>
+    <figcaption>优先判断"是否链接目录 / 是否跨分区"，再考虑"是否要防误删"。</figcaption>
+  </figure>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card h">
+      <h3>用硬链接的场景</h3>
+      <ul class="clean">
+        <li>多个名字指向同一份数据，节省空间。</li>
+        <li>担心误删，保留多个入口。</li>
+        <li>只在同一个文件系统内部使用。</li>
+      </ul>
+    </div>
+    <div class="card s">
+      <h3>用软链接的场景（更常用）</h3>
+      <ul class="clean">
+        <li>给长路径目录起短别名、做版本切换。</li>
+        <li>跨分区、跨磁盘做快捷方式。</li>
+        <li>需要链接目录时。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="summary" class="summary">
+  <div class="chapter"><div class="num">✓</div><div class="label">尾声 · 回到本源</div></div>
+  <h2>从磁盘格子走到这里，一句话收束</h2>
+  <p class="say" style="color:#cbd8ee">整条线其实只有一句：<b style="color:#fff">磁盘只认地址，人只认名字；文件系统把"名字"和"文件本体"分开，于是两种链接都成了顺理成章的事。</b></p>
+  <div class="line"><b>硬链接 Hard Link：</b>多写一行"名字 → 同一个编号"。认 inode 不认名字；改一处全部同步；不能链接目录、不能跨分区；撕掉一个名字数据不会丢。</div>
+  <div class="line s"><b>软链接 Symbolic Link：</b>另造一个小文件，里面写一张地址纸条。认路径不认 inode；读写转发给目标；能链接目录、能跨分区；目标一消失就悬空，路径重建又能复活。</div>
+</section>
+
+<footer>依据三篇豆包分享整理 · 概念严格按依赖顺序引入 · 每个名词首次出现即说明白</footer>
+</div>
+    </section>
+
+
+    <!-- 附件 B：属主属组 -->
+    <section id="appendixB">
+      <h2><span class="num">附录 B</span>属主与属组：权限判定详解</h2>
+      <p>正文第 05、06 节讲了用户组与 rwx 的核心用法。这份附件多走一步：属主属组何时定下、权限判定为何只认一栏、团队协作里 setgid 目录如何自动继承属组。</p>
+      <div class="apxB">
+
+<header>
+  <h1><span class="bar"></span>Linux 文件的属主与属组</h1>
+  <p class="lead">从"为什么需要"到"如何判定"，再到一次真实的团队协作实战。</p>
+</header>
+
+<h2>一、为什么要有属主和属组</h2>
+<p>Linux 是一台<strong>天生多人共用</strong>的机器。多个账号、多个程序同时在同一堆文件上干活，就必须回答三个问题：这文件算谁的？谁能看、能改、能运行？剩下的人能不能碰？<strong>属主</strong>和<strong>属组</strong>就是这套规矩里最核心的两个身份。</p>
+<p>在终端敲 <code>ls -l</code>，常会看到 <code>-rwxr-xr--</code> 这样的字符——它把"三类身份的权限"压成了一行。</p>
+
+<h2>二、看懂那串权限字符</h2>
+<p>最前面的 <code>-</code> 说的是"这是个普通文件"（目录会显示 <code>d</code>），与身份无关。真正的主角是后面九位，整齐分成三栏、每栏三位：<code>rwx</code> 依次是读（read）、写（write）、执行（execute），<code>-</code> 表示这一项不给。三栏从左到右对应属主、属组、其他人。</p>
+<figure>
+<svg viewBox="0 0 680 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="权限串 -rwxr-xr-- 的三类身份分解">
+  <circle cx="150" cy="20" r="4.5" fill="#2563eb"/>
+  <text x="161" y="24" font-size="14" font-weight="600" fill="#2563eb">属主 Owner · u</text>
+  <circle cx="306" cy="20" r="4.5" fill="#0d9488"/>
+  <text x="317" y="24" font-size="14" font-weight="600" fill="#0d9488">属组 Group · g</text>
+  <circle cx="462" cy="20" r="4.5" fill="#d97706"/>
+  <text x="473" y="24" font-size="14" font-weight="600" fill="#d97706">其他 Other · o</text>
+  <line x1="131" y1="44" x2="131" y2="98" stroke="#e2e8f0" stroke-width="1"/>
+  <g font-family="Consolas,monospace" font-size="17" font-weight="700" text-anchor="middle">
+    <rect x="82" y="46" width="44" height="48" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/><text x="104" y="64" fill="#334155" dominant-baseline="central">-</text>
+    <rect x="134" y="46" width="44" height="48" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="156" y="64" fill="#1e3a8a" dominant-baseline="central">r</text>
+    <rect x="186" y="46" width="44" height="48" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="208" y="64" fill="#1e3a8a" dominant-baseline="central">w</text>
+    <rect x="238" y="46" width="44" height="48" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/><text x="260" y="64" fill="#1e3a8a" dominant-baseline="central">x</text>
+    <rect x="290" y="46" width="44" height="48" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/><text x="312" y="64" fill="#115e59" dominant-baseline="central">r</text>
+    <rect x="342" y="46" width="44" height="48" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/><text x="364" y="64" fill="#115e59" dominant-baseline="central">-</text>
+    <rect x="394" y="46" width="44" height="48" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/><text x="416" y="64" fill="#115e59" dominant-baseline="central">x</text>
+    <rect x="446" y="46" width="44" height="48" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/><text x="468" y="64" fill="#92400e" dominant-baseline="central">r</text>
+    <rect x="498" y="46" width="44" height="48" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/><text x="520" y="64" fill="#92400e" dominant-baseline="central">-</text>
+    <rect x="550" y="46" width="44" height="48" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/><text x="572" y="64" fill="#92400e" dominant-baseline="central">-</text>
+  </g>
+  <g font-size="12" fill="#64748b" text-anchor="middle">
+    <text x="104" y="118">类型</text><text x="156" y="118">读</text><text x="208" y="118">写</text><text x="260" y="118">执行</text>
+    <text x="312" y="118">读</text><text x="364" y="118">无</text><text x="416" y="118">执行</text>
+    <text x="468" y="118">读</text><text x="520" y="118">无</text><text x="572" y="118">无</text>
+  </g>
+</svg>
+<figcaption><code>-rwxr-xr--</code>：主人可读写执行，组员可读可执行不能写，外人只读。</figcaption>
+</figure>
+
+<h2 class="teal">三、用户与用户组的关系</h2>
+<p>要理解文件头上的"属主""属组"，得先认识 Linux 里的用户和组。每个使用者都有用户名（如 <code>alice</code>），出生时归属至少一个用户组。<strong>组（group）本质上是用户的集合</strong>，是给一批人统一发权限的方便法门。一个用户可以同时待在几个组里——出生时的主组（primary group），以及后来被拉进去的附加组。</p>
+<p>文件记下"属主是谁、属组是谁"，等于同时记下了"这是我的私人物品"和"哪些同伴可以共享"。</p>
+<figure>
+<svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用户与用户组的多对多隶属关系">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <text x="140" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">用户 user</text>
+  <text x="540" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#334155">用户组 group</text>
+  <g font-size="15" font-weight="600" text-anchor="middle">
+    <rect x="60" y="46" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="140" y="68" fill="#334155" dominant-baseline="central">alice</text>
+    <rect x="60" y="106" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="140" y="128" fill="#334155" dominant-baseline="central">bob</text>
+    <rect x="60" y="166" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="140" y="188" fill="#334155" dominant-baseline="central">carol</text>
+    <rect x="460" y="76" width="160" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="540" y="98" fill="#1d4ed8" dominant-baseline="central">dev</text>
+    <rect x="460" y="156" width="160" height="44" rx="8" fill="#f0fdfa" stroke="#5eead4"/><text x="540" y="178" fill="#0f766e" dominant-baseline="central">ops</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#ah)">
+    <path d="M220 68 L458 94"/><path d="M220 72 L458 170"/>
+    <path d="M220 128 L458 98"/><path d="M220 188 L458 178"/>
+  </g>
+  <text x="340" y="238" text-anchor="middle" font-size="13" fill="#64748b">alice 同时属于 dev 和 ops；一个组里也能有多个用户</text>
+</svg>
+<figcaption>组用于批量授予权限：用户与组是多对多关系。</figcaption>
+</figure>
+
+<h2 class="teal">四、属主与属组，是在文件出生那一刻定下的</h2>
+<p>前面我们一直在说"这个文件的属主是 alice、属组是 dev"。可这两个名字到底是谁写上去的？答案有点像出生登记：它们不是事后贴的标签，而是<strong>文件被创建的那一瞬间</strong>，由内核亲手盖上的两个戳。</p>
+<p>要把这件事讲圆，得先说人是从哪来的。系统里每个账号都是管理员用 <code>useradd</code> 之类命令建出来的，内核给它分一个数字编号，叫<strong>用户 ID（UID）</strong>；名字（比如 alice）只是 <code>/etc/passwd</code> 里给这个数字起的"别名"。组也一样，由 <code>groupadd</code> 建立，有自己的数字编号<strong>组 ID（GID）</strong>，记在 <code>/etc/group</code> 里。而每个用户出生时就带着一个<strong>主组</strong>（primary group），写在 <code>/etc/passwd</code> 属于他的那一行。</p>
+<p>现在让 alice 敲下 <code>touch note.txt</code>。这一刻，内核要为新文件创建一个 inode，并往里面填两个 ID：</p>
+<figure>
+<svg viewBox="0 0 680 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文件创建时由内核确定属主与属组的过程">
+  <defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <g font-size="15" font-weight="600" text-anchor="middle">
+    <rect x="40" y="92" width="170" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="125" y="112" fill="#334155" dominant-baseline="central">alice 敲下 touch</text><text x="125" y="134" font-size="12" fill="#64748b" dominant-baseline="central">进程 euid = 1001</text>
+    <rect x="255" y="92" width="170" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="340" y="112" fill="#334155" dominant-baseline="central">内核创建 inode</text><text x="340" y="134" font-size="12" fill="#64748b" dominant-baseline="central">盖上两个身份戳</text>
+    <rect x="470" y="40" width="170" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="555" y="59" fill="#1d4ed8" dominant-baseline="central">属主 = alice</text><text x="555" y="79" font-size="12" fill="#1d4ed8" dominant-baseline="central">取自 euid</text>
+    <rect x="470" y="132" width="170" height="52" rx="8" fill="#f0fdfa" stroke="#5eead4"/><text x="555" y="151" fill="#0f766e" dominant-baseline="central">属组 = dev</text><text x="555" y="171" font-size="12" fill="#0f766e" dominant-baseline="central">取自主组 GID</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#ah4)">
+    <path d="M210 120 L253 120"/>
+    <path d="M425 108 L468 68"/>
+    <path d="M425 132 L468 158"/>
+  </g>
+  <text x="340" y="222" text-anchor="middle" font-size="13" fill="#64748b">出生那一刻写进 inode 的两个 ID，就是文件一生的属主与属组</text>
+</svg>
+<figcaption>新文件的属主取自创建进程的有效用户 ID，属组默认取自该用户的主组。</figcaption>
+</figure>
+<p>换句话说，<strong>属主来自"发起创建的那个进程的有效用户 ID（euid）"，属组默认来自这个用户的主组</strong>。两个数字一旦写进 inode，文件就算有了"户口"。此后 <code>ls -l</code> 里你看到的 alice 和 dev，不过是系统把 UID、GID 查表翻译回来的名字；用 <code>ls -n</code> 看，它们的真身是一串数字。</p>
+<p>这里有个例外值得记一笔：如果文件诞生在一个设置了 <strong>setgid 位</strong>的目录里，属组就不跟创建者的主组走了，而是<strong>继承那个目录的属组</strong>。这正是团队协作的魔法——把共享目录设成 setgid，谁在里面新建文件，属组都自动归到团队组，组员天然就能共享。后面实战里我们会亲手设一次。</p>
+<div class="note">一句话记住：<code>touch</code> 时定归属，<code>chown</code>/<code>chgrp</code> 时改归属。除 setgid 目录外，新文件的身份就是"谁建的 + 他的主组"。这也是为什么用 <code>sudo</code> 建的文件往往属主是 root——内核认的是进程的有效身份，不是你屏幕上的用户名。</div>
+
+<h2 class="amber">五、权限判定：对号入座，只认一栏</h2>
+<p>一个人能同时属于好几个组，那访问文件时拿哪一栏权限卡他？答案是<strong>按次序对号入座、只认一栏、绝不叠加</strong>：</p>
+<ol class="steps">
+  <li>先看是不是属主——是，就只看属主那三位，后面两栏直接不看；</li>
+  <li>不是属主，再看属不属于文件的属组——是，就用属组那三位；</li>
+  <li>两样都不是，就是"其他人"，用最后一栏。</li>
+</ol>
+<div class="note">哪怕属组权限比属主还大，属主本人也只能按属主那栏走；属主权限再小，也不会拿属组的权限来"补"。顺序是硬规则。</div>
+<figure>
+<svg viewBox="0 0 680 314" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="权限判定的三步顺序">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <g font-size="14" font-weight="600" text-anchor="middle">
+    <rect x="40" y="30" width="180" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="130" y="52" fill="#334155" dominant-baseline="central">某用户访问文件</text>
+    <rect x="40" y="100" width="180" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="130" y="122" fill="#334155" dominant-baseline="central">是属主吗？</text>
+    <rect x="40" y="170" width="180" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/><text x="130" y="192" fill="#334155" dominant-baseline="central">在属组里吗？</text>
+    <rect x="460" y="100" width="180" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="550" y="122" fill="#1d4ed8" dominant-baseline="central">用属主那栏 rwx</text>
+    <rect x="460" y="170" width="180" height="44" rx="8" fill="#f0fdfa" stroke="#5eead4"/><text x="550" y="192" fill="#0f766e" dominant-baseline="central">用属组那栏 r-x</text>
+    <rect x="460" y="240" width="180" height="44" rx="8" fill="#fffbeb" stroke="#fcd34d"/><text x="550" y="262" fill="#b45309" dominant-baseline="central">用其他人那栏 r--</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#ah2)">
+    <path d="M130 74 L130 98"/><path d="M220 122 L458 122"/>
+    <path d="M130 144 L130 168"/><path d="M220 192 L458 192"/>
+    <path d="M130 214 L458 260"/>
+  </g>
+  <g font-size="12" fill="#64748b" text-anchor="middle">
+    <text x="340" y="115">是</text><text x="146" y="161">否</text>
+    <text x="340" y="185">是</text><text x="272" y="238">否</text>
+  </g>
+</svg>
+<figcaption>判定只匹配一次，命中即止。</figcaption>
+</figure>
+
+<h2>六、实战：团队协作共享项目目录</h2>
+<p>场景：<span class="u" style="color:#2563eb;font-weight:600">alice</span> 和 <span style="color:#0d9488;font-weight:600">bob</span> 都是开发组 <code>dev</code> 的成员，<code>ops</code> 组负责运维。三人要共同维护 <code>/srv/project</code>。我们一步步把权限配好。</p>
+
+<div class="term">
+  <div class="term-head"><i></i><i></i><i></i><span>terminal — 以 root 建立用户与组</span></div>
+  <div class="term-body">
+<span class="c"># 1. 建组、建用户，并把 alice / bob 放进 dev 组</span>
+<span class="p">$</span> sudo groupadd dev
+<span class="p">$</span> sudo useradd -m -g dev alice
+<span class="p">$</span> sudo useradd -m -g dev bob
+<span class="p">$</span> sudo usermod -aG ops alice      <span class="c"># alice 另加入 ops 附加组</span>
+<span class="p">$</span> id alice
+<span class="o">uid=1001(alice) gid=1001(dev) groups=1001(dev),1002(ops)</span>
+  </div>
+</div>
+
+<div class="term">
+  <div class="term-head"><i></i><i></i><i></i><span>terminal — alice 创建文件，属主属组自动继承</span></div>
+  <div class="term-body">
+<span class="p">alice$</span> mkdir -p /srv/project &amp;&amp; echo "v1" &gt; /srv/project/app.py
+<span class="p">alice$</span> ls -l /srv/project/app.py
+<span class="o">-rw-r--r-- 1 alice dev 3 Dec  9 15:30 app.py</span>
+<span class="c">#          ↑属主 ↑属组   ↑属主 rwx 中的 rw-；属组只有 r--；其他人 r--</span>
+<span class="c"># 默认：属主=创建者 alice，属组=alice 的主组 dev</span>
+  </div>
+</div>
+
+<div class="note">问题来了：bob 虽在 dev 组，但属组那栏只有 <code>r--</code>，他能读不能写。要让全组都能改，给属组补上写权限。</div>
+
+<div class="term">
+  <div class="term-head"><i></i><i></i><i></i><span>terminal — 调整属组权限 / 属组 / 属主</span></div>
+  <div class="term-body">
+<span class="c"># 2. 给属组加写权限 —— bob 现在可以编辑了</span>
+<span class="p">alice$</span> chmod g+w app.py
+<span class="p">alice$</span> ls -l app.py
+<span class="o">-rw-rw-r-- 1 alice dev 3 Dec  9 15:30 app.py</span>
+
+<span class="c"># 3. 不想让"其他人"读，去掉外人的 r</span>
+<span class="p">alice$</span> chmod o-r app.py
+<span class="o">-rw-rw---- 1 alice dev 3 Dec  9 15:30 app.py</span>
+
+<span class="c"># 4. 要把文件交给运维组共享：改属组</span>
+<span class="p">alice$</span> chgrp ops app.py
+<span class="o">-rw-rw---- 1 alice ops 3 Dec  9 15:30 app.py</span>
+
+<span class="c"># 5. 属主、属组一步到位（只有属主本人或 root 能改属主）</span>
+<span class="p">$</span> sudo chown alice:dev app.py
+<span class="o">-rw-rw---- 1 alice dev 3 Dec  9 15:30 app.py</span>
+
+<span class="c"># 6. 一劳永逸：给目录设 setgid，此后里面新建的文件自动继承目录属组</span>
+<span class="p">$</span> sudo chmod g+s /srv/project
+<span class="p">bob$</span> touch /srv/project/config.py
+<span class="p">bob$</span> ls -l /srv/project/config.py
+<span class="o">-rw-rw-r-- 1 bob dev 0 Dec  9 15:32 config.py</span>
+<span class="c"># 属组自动是 dev，而不是 bob 的主组——组员间天然可共享</span>
+  </div>
+</div>
+
+<h2>七、命令速查与小结</h2>
+<table>
+  <tr><th>命令</th><th>作用</th></tr>
+  <tr><td>chown alice file</td><td>改属主为 alice</td></tr>
+  <tr><td>chgrp dev file</td><td>改属组为 dev</td></tr>
+  <tr><td>chown alice:dev file</td><td>属主、属组一起改</td></tr>
+  <tr><td>chmod g+w file</td><td>给属组补写权限（若原为 644，则等价于 664；775 是 rwxrwxr-x，含义不同）</td></tr>
+  <tr><td>chmod 755 file</td><td>直接设定九位权限（r=4、w=2、x=1 相加）</td></tr>
+  <tr><td>usermod -aG dev alice</td><td>把 alice 加入 dev 附加组</td></tr>
+  <tr><td>chmod g+s /srv/project</td><td>给目录设 setgid，新文件继承目录属组</td></tr>
+  <tr><td>ls -n file</td><td>以数字 UID/GID 形式查看属主属组</td></tr>
+</table>
+<div class="summary">
+  <p><strong>属主</strong>是文件的"私人主人"，<strong>属组</strong>是默认共享给的那批"同伴"，<strong>其他人</strong>是剩下的所有人。</p>
+  <p>Linux 把用户装进组、把文件挂上属主和属组，再用 <code>rwx</code> 九宫格一配，就在多人的机器上划出了每个人各自的边界。</p>
+</div>
+
+<footer>Linux 文件属主与属组 · 讲解整理为单页 HTML，可直接在浏览器打开。</footer>
+
+</div>
+    </section>
+  </article>
+</div>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部">↑</button>
+
+
+<script>
+(function(){
+  var bar = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var pos = window.scrollY + 130;
+    var idx = 0;
+    for (var i=0;i<sections.length;i++){
+      if (sections[i] && sections[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+
+<script>
+/* 附件A：删源演示交互 */
+
+(function () {
+  var bDel=document.getElementById('btnDel'), bRst=document.getElementById('btnRst');
+  var stH=document.getElementById('stH'), stS=document.getElementById('stS');
+  var hName=document.getElementById('hName'), hName2=document.getElementById('hName2'), hData=document.getElementById('hData'), hRes=document.getElementById('hRes');
+  var sTarget=document.getElementById('sTarget'), sData=document.getElementById('sData'), sPath=document.getElementById('sPath'), sRes=document.getElementById('sRes');
+  function del(){
+    if(!hName||!hRes||!sRes||!sTarget||!sPath) return;
+    hName.textContent='a.txt（已删）'; hName2.textContent='b.txt（仍在）';
+    hRes.textContent='结果：rm a.txt 后链接计数 2→1，b.txt 照常读到 hello，数据未丢失';
+    sTarget.textContent='a.txt（已删）'; sData.textContent='找不到目标';
+    sPath.textContent='纸条上写着: /home/user/a.txt → 路径失效';
+    sRes.textContent='结果：rm a.txt 后路径指向空气，link_a.txt 悬空，cat 报 No such file or directory';
+    if(stH) stH.classList.add('kill'); if(stS) stS.classList.add('kill');
+  }
+  function reset(){
+    if(!hName||!hRes||!sRes||!sTarget||!sPath) return;
+    hName.textContent='a.txt'; hName2.textContent='b.txt';
+    hRes.textContent='现状：两张标签指向同一 inode，链接计数 2';
+    sTarget.textContent='a.txt'; sData.textContent='数据块';
+    sPath.textContent='纸条上写着: /home/user/a.txt';
+    sRes.textContent='现状：纸条上的地址有效，跳转成功';
+    if(stH) stH.classList.remove('kill'); if(stS) stS.classList.remove('kill');
+  }
+  if(bDel&&bDel.addEventListener) bDel.addEventListener('click',del);
+  if(bRst&&bRst.addEventListener) bRst.addEventListener('click',reset);
+})();
+
+</script>
+
+<script>
+(function(){
+  // 代码块复制按钮：整块复制 + 多行逐行复制
+  function showDone(btn){
+    var label=btn.getAttribute('data-label')||btn.textContent;
+    btn.textContent='已复制'; btn.classList.add('done');
+    setTimeout(function(){btn.textContent=label;btn.classList.remove('done');},1400);
+  }
+  function fallbackCopy(text, cb){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn){
+    var done=function(){ showDone(btn); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});
+    }else{ fallbackCopy(text,done); }
+  }
+  function splitLines(pre){
+    var lines=[[]];
+    function add(node, tags){
+      if(node.nodeType===3){
+        var parts=node.nodeValue.replace(/\r\n/g,'\n').split('\n');
+        for(var i=0;i<parts.length;i++){
+          if(i>0) lines.push([]);
+          var seg=parts[i];
+          if(seg){
+            var n=document.createTextNode(seg);
+            for(var j=tags.length-1;j>=0;j--){
+              var w=tags[j].cloneNode(false); w.appendChild(n); n=w;
+            }
+            lines[lines.length-1].push(n);
+          }
+        }
+      }else if(node.nodeType===1){
+        var next=tags.concat([node]);
+        for(var k=0;k<node.childNodes.length;k++){ add(node.childNodes[k], next); }
+      }
+    }
+    var clones=[], kids=pre.childNodes;
+    for(var q=0;q<kids.length;q++){ clones.push(kids[q].cloneNode(true)); }
+    for(var q2=0;q2<clones.length;q2++){ add(clones[q2], []); }
+    if(lines.length>1 && lines[lines.length-1].length===0 && /\n$/.test(pre.textContent)){ lines.pop(); }
+    return lines;
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var fullText=pre.textContent; // 必须在插入按钮前取
+    var lines=splitLines(pre);
+
+    var total=document.createElement('button');
+    total.className='copy-btn'; total.type='button'; total.textContent='复制全部';
+    total.setAttribute('data-label','复制全部');
+    total.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation(); copyText(fullText,total);
+    });
+
+    pre.textContent='';
+    lines.forEach(function(nodes){
+      var lineText=nodes.map(function(n){return n.textContent;}).join('');
+      var row=document.createElement('span');
+      row.className='code-line';
+      nodes.forEach(function(n){ row.appendChild(n); });
+      if(lines.length>1){
+        var trimmed=lineText.replace(/^\s+/,'');
+        if(trimmed.charAt(0)!=='#' || trimmed.indexOf('#!')===0){
+          var b=document.createElement('button');
+          b.className='line-copy-btn'; b.type='button'; b.textContent='复制本行';
+          b.setAttribute('data-label','复制本行');
+          b.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation(); copyText(lineText,b);
+          });
+          row.appendChild(b);
+        }
+      }
+      pre.appendChild(row);
+    });
+    pre.appendChild(total);
+  });
+})();
+</script>
+
+</body>
+</html>

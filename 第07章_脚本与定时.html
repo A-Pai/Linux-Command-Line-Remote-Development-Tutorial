@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第七章 · Shell 脚本与定时任务 —— Linux命令行与远程开发教程</title>
+<style>
+
+
+  :root{
+    --paper:#FBFAF7;
+    --paper-2:#F4F1EA;
+    --card:#FFFFFF;
+    --ink:#1F2933;
+    --ink-soft:#4A5863;
+    --ink-faint:#7A8791;
+    --line:#E6E1D6;
+    --brand:#1D6B8A;
+    --brand-soft:#E7F1F5;
+    --brand-deep:#134A60;
+    --accent:#B4552A;
+    --accent-soft:#FBEDE5;
+    --green:#2E7D5B;
+    --green-soft:#E8F3EC;
+    --code-bg:#14252F;
+    --code-ink:#D7E6EA;
+    --code-key:#7FD1C1;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.9;-webkit-font-smoothing:antialiased}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .08s linear}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;position:relative}
+  .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand-deep);letter-spacing:.3px}
+  .brandmark .logo{width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700}
+  .brandmark small{font-weight:400;color:var(--ink-faint);font-size:12px;letter-spacing:0}
+  .chapter-chip{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--brand-deep);border:1px solid var(--line);padding:7px 18px;border-radius:99px;background:var(--card);white-space:nowrap}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:234px minmax(0,1fr);gap:56px}
+  @media(max-width:940px){.wrap{grid-template-columns:1fr;gap:0}}
+  .toc{position:sticky;top:74px;align-self:start;padding:34px 0 40px;max-height:calc(100vh - 90px);overflow:auto}
+  @media(max-width:940px){.toc{display:none}}
+  .toc h4{font-size:11.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin:0 0 14px;padding-left:12px}
+  .toc a{display:block;padding:6px 12px;color:var(--ink-soft);text-decoration:none;font-size:13.5px;border-left:2px solid var(--line);line-height:1.5;transition:.18s}
+  .toc a:hover{color:var(--brand);background:var(--brand-soft);border-left-color:var(--brand)}
+  .toc a.active{color:var(--brand-deep);font-weight:700;border-left-color:var(--accent);background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .toc .toc-num{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-right:7px}
+  article{padding:46px 0 100px;min-width:0}
+  .hero{padding:26px 0 40px;border-bottom:1px solid var(--line);margin-bottom:46px}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-family:var(--serif);font-size:clamp(34px,5.5vw,52px);line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:1px}
+  .hero h1 .en{display:block;font-family:var(--sans);font-size:16px;letter-spacing:4px;color:var(--ink-faint);font-weight:400;margin-top:14px;text-transform:none}
+  .hero .lead{font-size:19px;color:var(--ink-soft);max-width:660px;margin-top:26px;line-height:1.85}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero .meta span{font-size:12.5px;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);padding:5px 12px;border-radius:99px}
+  section{scroll-margin-top:88px;margin-bottom:58px}
+  h2{font-family:var(--serif);font-size:29px;line-height:1.4;margin:0 0 6px;font-weight:700}
+  h2 .num{font-family:var(--mono);font-size:15px;color:var(--accent);display:block;margin-bottom:8px;letter-spacing:2px}
+  h3{font-size:19px;margin:32px 0 10px;color:var(--brand-deep)}
+  p{margin:14px 0}
+  .sec-rule{width:52px;height:3px;background:var(--brand);border-radius:2px;margin:14px 0 26px}
+  .en{font-family:var(--mono);font-size:.86em;color:var(--ink-faint);font-weight:400}
+  strong{color:var(--brand-deep)}
+  .term{border-bottom:1px dashed var(--brand);cursor:help}
+  code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);color:var(--accent);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+  .callout{border-radius:12px;padding:18px 22px 18px 58px;margin:24px 0;position:relative;background:var(--brand-soft);border:1px solid #D3E6ED}
+  .callout:before{content:attr(data-ico);position:absolute;left:20px;top:17px;font-size:20px}
+  .callout .lbl{font-weight:700;color:var(--brand-deep);font-size:13px;letter-spacing:1px;display:block;margin-bottom:2px}
+  .callout p{margin:4px 0}
+.fullname-list{list-style:none;padding:0;margin:6px 0 2px}
+.fullname-list li{padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}
+.fullname-list li:last-child{border-bottom:none}
+.fn-note{margin:6px 0 0!important;color:var(--ink-faint);font-size:12.5px}
+  .callout.warn{background:var(--accent-soft);border-color:#F0D6C6}
+  .callout.warn .lbl{color:var(--accent)}
+  .callout.good{background:var(--green-soft);border-color:#CFE6D7}
+  .callout.good .lbl{color:var(--green)}
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0;box-shadow:var(--shadow)}
+  .figure figcaption{text-align:center;font-size:13px;color:var(--ink-faint);margin-top:16px;letter-spacing:.3px}
+  .figure svg{display:block;width:100%;height:auto}
+  .figure.shot{padding:18px}
+  .figure.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .figure.shot figcaption{margin-top:12px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:24px 0}
+  .steps li{position:relative;padding:14px 20px 14px 60px;border-bottom:1px solid var(--line);counter-increment:s}
+  .steps li:last-child{border-bottom:none}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:13px;width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-family:var(--mono);font-weight:700;font-size:14px;display:grid;place-items:center}
+  .steps li b{display:block;color:var(--ink);margin-bottom:2px}
+  .steps li span{font-size:14.5px;color:var(--ink-soft)}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
+  @media(max-width:620px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+  .card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+  .card h4{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .card p{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.75}
+  .card.a .ic{background:var(--brand-soft);color:var(--brand)}
+  .card.b .ic{background:var(--accent-soft);color:var(--accent)}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);color:var(--brand-deep);font-size:12.5px;letter-spacing:.5px}
+  tbody tr:hover{background:#FCFBF7}
+  .keycap{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--brand-deep)}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 22px;overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7;margin:20px 0}
+  pre .c{color:#7C98A3}
+  pre .k{color:var(--code-key)}
+  pre .s{color:#F0B27A}
+  .task{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:16px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .task .t{font-weight:700;color:var(--green);font-size:13px;letter-spacing:.5px}
+  .task p{margin:6px 0 0;font-size:14.5px;color:var(--ink-soft)}
+  .next{background:linear-gradient(135deg,var(--brand-deep),#1D6B8A);color:#fff;border-radius:18px;padding:30px 34px;margin-top:20px;box-shadow:var(--shadow)}
+  .next .lbl{font-family:var(--mono);font-size:12px;letter-spacing:2px;opacity:.8}
+  .next h3{margin:8px 0 8px;color:#fff;font-size:22px;font-family:var(--serif)}
+  .next p{opacity:.92;margin:0;font-size:14.5px}
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:0 28px 60px}
+  .fab{display:none;position:fixed;right:20px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+  @media(max-width:940px){.fab{display:block}}
+
+  /* 频率标记 */
+  .freq{display:inline-block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.5px;
+    padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:10px;white-space:nowrap}
+  .freq.low{background:var(--paper-2);color:var(--ink-faint);border:1px solid var(--line)}
+
+
+  .acro{color:var(--accent);font-weight:700}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.65)}
+
+/* 章末练习 */
+.drills-intro{color:var(--ink-soft);font-size:14px;margin:6px 0 18px}
+.drill{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;margin:12px 0}
+.drill .q{font-weight:700;color:var(--brand-deep);margin:0 0 8px;line-height:1.6}
+.drill .why{font-size:13px;color:var(--accent);margin:6px 0 0}
+.drill .why b{color:var(--accent)}
+.drill .key{font-size:13px;color:var(--ink-soft);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line)}
+.drill .key b{color:var(--brand-deep)}
+
+/* 动手做：分步操作引导 */
+.drill .howto{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.drill .howto-title{font-weight:700;color:var(--brand-deep);font-size:13px;margin:0 0 8px}
+.drill .howto ol{margin:0;padding-left:22px}
+.drill .howto li{margin:8px 0;font-size:13px;line-height:1.65;color:var(--ink)}
+.drill .howto pre{margin:6px 0 8px;font-size:12.5px;padding:12px 14px;line-height:1.6}
+.drill .howto .expect{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--green)}
+.drill .howto .expect b{color:var(--green)}
+
+/* 代码块复制按钮：整块复制 + 多行逐行复制 */
+.copy-btn,.line-copy-btn{position:absolute;z-index:3;background:rgba(255,255,255,.10);color:var(--code-ink);border:1px solid rgba(215,230,234,.30);border-radius:6px;padding:3px 10px;font-family:var(--sans);font-size:11px;line-height:1.4;cursor:pointer;transition:opacity .15s,background .15s,color .15s}
+.copy-btn{top:8px;right:10px;opacity:.72}
+.copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.copy-btn.done,.line-copy-btn.done{color:#7FD1C1;border-color:#7FD1C1;opacity:1}
+.line-copy-btn{top:2px;right:58px;padding:2px 7px;font-size:10.5px;opacity:.35}
+pre:hover .line-copy-btn{opacity:.75}
+.line-copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.code-line{display:block;position:relative;padding-right:118px;min-height:1.6em}
+@media print{.copy-btn,.line-copy-btn{display:none}}
+pre{position:relative}
+
+/* 上一章导航 */
+.prev-nav{display:inline-block;font-size:12.5px;color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);padding-bottom:2px;margin-bottom:14px}
+.prev-nav:hover{color:var(--accent);border-bottom-style:solid}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark"><span class="logo">&gt;_</span> Linux命令行与远程开发 <small>教程</small></div>
+    <div class="chapter-chip">第七章 脚本与定时</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <nav class="toc" aria-label="章节目录">
+    <h4>本章目录</h4>
+    <a href="#preface"><span class="toc-num">00</span>卷首语</a>
+    <a href="#syntax"><span class="toc-num">01</span>脚本基础语法</a>
+    <a href="#stream"><span class="toc-num">02</span>重定向与管道</a>
+    <a href="#trio"><span class="toc-num">03</span>文本三剑客（核心）</a>
+    <a href="#robust"><span class="toc-num">04</span>健壮性基线（核心）</a>
+    <a href="#debug"><span class="toc-num">05</span>脚本调试：让每一步都看得见</a>
+    <a href="#cron"><span class="toc-num">06</span>定时任务</a>
+    <a href="#scripts"><span class="toc-num">07</span>三个实战脚本</a>
+    <a href="#verify"><span class="toc-num">08</span>验收与故障注入</a>
+    <a href="#summary"><span class="toc-num">09</span>后置与小结</a>
+      <a href="#drills"><span class="toc-num">EX</span>章末练习</a>
+  </nav>
+
+  <article>
+
+    <header class="hero">
+      <a class="prev-nav" href="第06章_网络与传输.html">← 上一章：网络诊断与文件传输</a>
+      <div class="kicker">Chapter 07 · Shell Scripting &amp; Scheduling</div>
+      <h1>Shell 脚本与定时任务<span class="en">Shell Scripting &amp; Scheduling</span></h1>
+      <p class="lead">前面几章你都是一条一条敲命令。这一章开始把它们"写下来、重复用"——让机器替你干那些每天都要做的琐事。更重要的是，规划要求<strong>从第一版脚本起就按健壮性规范写</strong>，不让坏习惯有机会生根。</p>
+      <div class="meta">
+        <span>第一大部分 · 系统操控</span>
+        <span>模块 5 · 脚本与定时</span>
+        <span>核心：sed / awk / set -euo pipefail / cron</span>
+        <span>约 45 分钟读完</span>
+      </div>
+    </header>
+
+    <!-- 卷首语 -->
+    <section id="preface">
+      <h2><span class="num">00 / PREFACE</span>卷首语：把重复劳动交出去</h2>
+      <div class="sec-rule"></div>
+      <p>脚本本质上就是"把一串命令写进文件，一次执行"。它不神秘，但能带来质变：每天手动查一次磁盘、每周清一次临时文件、每次都要从日志里数报错——这些都能写成一个脚本，让机器按时自动做。</p>
+      <p>这一章篇幅较大，因为它是规划里内容最重的一环。请按频率抓重点：<strong>三剑客（grep/sed/awk）和健壮性基线是重中之重</strong>，语法够用即可，数组、trap 等只在最后提一句。</p>
+      <div class="callout" data-ico="🛡️">
+        <span class="lbl">本章的态度</span>
+        <p>不是"能跑就行"，而是"出错时说得清、不崩溃"。从第一版脚本就立规矩，这是规划反复强调的。</p>
+      </div>
+    </section>
+
+      <div class="callout" data-ico="🔤">
+        <span class="lbl">本章命令全称（详见配套<a class="xref" href="命令全称速查表.html">《命令全称速查表》</a>）</span>
+        <ul class="fullname-list">
+<li>awk（<span class="acro">a</span>ho, <span class="acro">w</span>einberger, <span class="acro">k</span>ernighan）··文本处理与字段提取</li>
+<li>bash（<span class="acro">b</span>ourne <span class="acro">a</span>gain <span class="acro">sh</span>ell）··Bash 解释器</li>
+<li>cat（<span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate）··显示或拼接文件内容</li>
+<li>crontab（<span class="acro">cron</span> <span class="acro">tab</span>le）··管理定时任务表</li>
+<li>df（<span class="acro">d</span>isk <span class="acro">f</span>ree）··按分区查看磁盘占用</li>
+<li>echo··输出文本</li>
+<li>find··按条件查找文件</li>
+<li>grep（<span class="acro">g</span>lobal <span class="acro">r</span>egular <span class="acro">e</span>xpression <span class="acro">p</span>rint）··按正则查找文本行</li>
+<li>head··查看文件开头几行</li>
+<li>ls（<span class="acro">l</span>i<span class="acro">s</span>t）··列出目录内容</li>
+<li>man（<span class="acro">man</span>ual）··查看手册页</li>
+<li>rm（<span class="acro">r</span>e<span class="acro">m</span>ove）··删除文件或目录</li>
+<li>rsync（<span class="acro">r</span>emote <span class="acro">sync</span>）··远程同步</li>
+<li>sed（<span class="acro">s</span>tream <span class="acro">e</span><span class="acro">d</span>itor）··流式文本编辑（替换、删除、筛选）</li>
+<li>set··设置 shell 选项</li>
+<li>shellcheck（<span class="acro">shell</span> <span class="acro">check</span>）··shell 脚本静态检查</li>
+<li>sort··排序文本行</li>
+<li>tail··查看文件末尾内容</li>
+<li>uniq（<span class="acro">uniq</span>ue）··去除相邻重复行</li>
+<li>wc（<span class="acro">w</span>ord <span class="acro">c</span>ount）··统计行数、词数、字节数</li>
+        </ul>
+        <p class="fn-note">括号里是英文全称，彩色字母提示缩写来源；简称已能说明含义的不再重复给出。命令输入一律小写。</p>
+      </div>
+
+    <!-- 语法 -->
+    <section id="syntax">
+      <h2><span class="num">01 / SYNTAX</span>脚本基础语法：够用就好</h2>
+      <div class="sec-rule"></div>
+      <p>先看一段把常用语法都串起来的样板（第一行那个 <code>#!/bin/bash</code> 稍后<a href="#shebang">专门讲</a>——它看着像注释，作用却是<a href="#shebang-role">指派解释器</a>）：</p>
+<pre><span class="c">#!/bin/bash                    # shebang 声明用 bash 执行；要 ./脚本 直接运行才必须有（第一行，文件开头两个字节）</span>
+
+name=<span class="s">"world"</span>                     <span class="c">   # 变量：等号两边不能有空格</span>
+<span class="k">echo</span> <span class="s">"hello $name"</span>               <span class="c">   # 用变量要加 $</span>
+
+<span class="c"># 位置参数：$1 第一个参数，$# 参数个数，$@ 所有参数，$? 上条命令的退出码</span>
+<span class="k">echo</span> <span class="s">"第一个参数是 $1"</span>
+
+<span class="k">if</span> [ -f <span class="s">"$1"</span> ]; <span class="k">then</span>     <span class="c">           # -f=file 判断是否为普通文件</span>
+    <span class="k">echo</span> <span class="s">"文件存在"</span>
+<span class="k">else</span>
+    <span class="k">echo</span> <span class="s">"文件不存在"</span>
+<span class="k">fi</span>
+
+<span class="k">for</span> i <span class="k">in</span> 1 2 3; <span class="k">do</span> <span class="k">echo</span> $i; <span class="k">done</span>   <span class="c"> # for 循环</span>
+
+count=$(( 1 + 2 ))             <span class="c">     # 算术用 $(( ))</span>
+files=$(<span class="k">ls</span>)                  <span class="c">       # 命令替换用 $( )</span></pre>
+      <p>几个新手常见的坑：<strong>变量赋值等号两边不能有空格</strong>（<code>name="x"</code> 对，<code>name = "x"</code> 错）；<code>[ -f "$1" ]</code> 里变量要加引号且括号内侧要有空格；<code>$?</code> 是上一条命令的退出码，<code>0</code> 表示成功，这是脚本判断成败的依据。</p>
+      <h4 id="shebang" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">第一行的 <code>#!/bin/bash</code>：看着像注释，其实不是</h4>
+      <p>很多人第一反应是"<code>#</code> 开头不就是注释吗"——一般没错，但这一行是唯一的例外。它叫 <strong>shebang</strong>（sharp-bang，"#!" 的叫法，也常音译"释伴"），有个严格条件：<strong>必须是文件最开头的两个字节正好是 <code>#!</code></strong>，中间不能有空格（写成 <code># !/bin/bash</code> 就失效），前面也不能有空行或缩进。</p>
+      <p>关键是"谁在读它"，所以同一行有两种身份：<strong>对内核</strong>，它是"用哪个解释器来跑这个文件"的声明——执行 <code>./脚本名</code> 时，内核在启动任何程序之前先读开头两个字节，认出 <code>#!</code> 就按后面的路径去调 <code>/bin/bash</code>；<strong>对 bash</strong>，等 bash 真开始逐行读文件时，它又把这一行当普通注释跳过。后面那些以 <code>#</code> 开头的行则只有后一种身份——内核根本不扫它们，是 bash 读到那里才当注释。同一个 <code>#</code>，位置决定谁在读它。</p>
+      <h4 id="shebang-role" style="font-size:15px;margin:18px 0 8px;color:var(--brand-deep)">那它到底起什么作用</h4>
+      <p>一句话：<strong>给这个文本文件贴一张"指派单"，告诉系统"请用 <code>/bin/bash</code> 来解释执行我"</strong>。为什么需要这张指派单？因为 Linux 里脚本本质就是个普通文本文件——文本自己不会跑，必须先有一个程序（解释器）把它读进去、逐行执行。shebang 就是写在文件开头的那句"该由谁来读我"。</p>
+      <p>敲 <code>./脚本名</code> 回车时，内核先看开头两个字节，认出 <code>#!</code> 就取出后面的 <code>/bin/bash</code>，启动 bash 并把文件交给它，bash 才逐行读、逐行执行——变量、判断、循环这才真正跑起来。<strong>没有它</strong>，内核不知道该拿什么程序来跑这个文件，通常会报 <code>Exec format error</code>（格式错误）；有时当前 shell 会兜底用自己的方式执行，但那是不确定的行为，不该依赖。</p>
+      <div class="callout" data-ico="🧭">
+        <span class="lbl">它只管指派，别的不归它</span>
+        <p><code>#!/bin/bash</code> 只负责"用哪个解释器"这一件事——语法对不对、变量怎么解析、命令找不找得到，全是 bash 的事，跟这行无关。而且它只在<strong>直接执行</strong>（<code>./脚本名</code>）时才被内核读到；写 <code>bash 脚本名</code> 等于你自己把 bash 叫起来，这张指派单就不用看了（见下一条）。</p>
+      </div>
+      <div class="callout" data-ico="💡">
+        <span class="lbl">"必不可少"的前提</span>
+        <p>只有<strong>想用 <code>./脚本名</code> 直接执行</strong>时，<code>#!/bin/bash</code> 才必不可少（还得先用 <code>chmod +x</code> 加上执行权）。如果始终用 <code>bash 脚本名</code> 显式调用，内核已经直接启动了 bash，这行写不写都能跑——此时它确实退化成了一行注释。</p>
+      </div>
+      <p><code>while</code>、<code>case</code> 和函数也是规划要求的内容，语法类似，用到时照着 <code>if</code>/<code>for</code> 的模式套即可，这里不逐条展开。</p>
+    </section>
+
+    <!-- 数据流 -->
+    <section id="stream">
+      <h2><span class="num">02 / STREAM</span>重定向与管道：把命令串起来</h2>
+      <div class="sec-rule"></div>
+      <p>先看输出重定向——包括那个常让人困惑的 <code>2&gt;&amp;1</code>（<a href="#redirect-2to1">这里专门讲</a>）：</p>
+<pre><span class="c"># 输出重定向</span>
+<span class="k">echo</span> hello &gt; out.txt                      <span class="c"># 覆盖写入</span>
+<span class="k">echo</span> world &gt;&gt; out.txt                     <span class="c"># 追加写入</span>
+<span class="k">cat</span> 不存在.txt &gt; out.txt 2&gt;&amp;1             <span class="c"># 文件不存在会报错；> 只收正常输出，2>&1 把报错也并进来，一起写进 out.txt</span>
+
+<span class="c"># 管道：把上一条的输出交给下一条</span>
+<span class="k">cat</span> log.txt | <span class="k">grep</span> ERROR | <span class="k">wc</span> -l          <span class="c"># 数出 ERROR 的行数（wc -l=lines 行数）</span></pre>
+      <p>管道 <code>|</code> 是 Linux 最强大的设计之一：每个命令只做一件事，用管道把它们接成流水线。上面那条"过滤错误再计数"，就是日志分析的雏形。</p>
+      <h4 id="redirect-2to1" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)"><code>2&gt;&amp;1</code>：把"报错"也收进同一个文件</h4>
+      <p>程序一启动，系统会给它开三个通道（叫<strong>文件描述符</strong>，简写 fd）：<code>0</code> = 标准输入（键盘）、<code>1</code> = 标准输出（正常结果）、<code>2</code> = 标准错误（报错），默认都连着屏幕。<code>&gt;</code> 这个重定向符号<strong>默认只改 1 号通道</strong>，所以 <code>cat 不存在.txt &gt; out.txt</code> 把正常结果写进文件，报错（2 号）却还留在屏幕上——你敲一下就会发现，屏幕上照样蹦出"没有那个文件"，而 <code>out.txt</code> 是空的。</p>
+      <p><code>2&gt;&amp;1</code> 就是来解决这个的，拆开读：<code>2&gt;</code> 表示我要改 2 号通道的去向；<code>&amp;1</code> 里的 <code>&amp;</code> 是关键——它说明后面跟的是<strong>通道编号</strong>、不是文件名（写 <code>2&gt;1</code> 会建一个叫"1"的文件）。整句意思是"<strong>让 2 号通道指向 1 号通道此刻的目的地</strong>"。所以正确写法是 <code>&gt; out.txt 2&gt;&amp;1</code>：先把 1 号改到文件，再让 2 号跟过去，两者就一起写进同一个文件了。</p>
+      <div class="callout warn" data-ico="⚠️">
+        <span class="lbl">顺序不能反</span>
+        <p>必须写成 <code>&gt; out.txt 2&gt;&amp;1</code>（先定 1 号，再让 2 号跟）。写成 <code>2&gt;&amp;1 &gt; out.txt</code> 就错了——那一刻 2 号跟着的 1 号还指向屏幕，等再把 1 号改到文件时，2 号已经在屏幕上不回来了。另外，单独写 <code>命令 2&gt;&amp;1</code> 而不配 <code>&gt;</code> 是没有意义的：此时 1 号就指向屏幕，"合并到标准输出"等于什么都没变。</p>
+      </div>
+      <table>
+        <thead><tr><th style="width:24%">命令</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>sort</code> / <code>uniq</code>（<span class="acro">uniq</span>ue）</td><td>排序 / 去重（常一起使用：<code>sort | uniq -c</code> 统计出现次数）</td></tr>
+          <tr><td><code>wc</code>（<span class="acro">w</span>ord <span class="acro">c</span>ount）</td><td>数行、词、字节；<code>wc -l</code> 数行数最常用</td></tr>
+          <tr><td><code>cut</code> / <code>tr</code></td><td>按列切字段 / 替换字符</td></tr>
+          <tr><td><code>head</code> / <code>tail</code></td><td>看开头 / 看结尾；<code>tail -f</code> 实时跟随日志</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 三剑客 -->
+    <section id="trio">
+      <h2><span class="num">03 / TRIO</span>文本三剑客：grep、sed、awk</h2>
+      <div class="sec-rule"></div>
+      <p>这是本章最值得下功夫的一节。日志分析、字段提取、条件统计，几乎都靠这三个工具。它们配合管道使用，威力很大。</p>
+
+      <h3>grep：找出来</h3>
+      <pre><span class="k">grep</span> <span class="s">"ERROR"</span> app.log    <span class="c"># 找出含 ERROR 的行</span>
+<span class="k">grep</span> -i <span class="s">"error"</span> app.log <span class="c"># -i=ignore-case 忽略大小写</span>
+<span class="k">grep</span> -v <span class="s">"DEBUG"</span> app.log <span class="c"># -v=invert-match 反向匹配，排除含 DEBUG 的行</span>
+<span class="k">grep</span> -c <span class="s">"ERROR"</span> app.log <span class="c"># -c=count 直接数出匹配行数</span></pre>
+      <p><code>grep</code>（<span class="acro">g</span>lobal <span class="acro">r</span>egular <span class="acro">e</span>xpression <span class="acro">p</span>rint） 是三剑客里最简单的，目标就是"把符合条件的行挑出来"。规划要求"用三剑客从日志中提取报错并统计"，<code>grep ERROR | wc -l</code> 或 <code>grep -c ERROR</code> 就是最直接的做法。</p>
+
+      <h3>sed：改出来</h3>
+      <pre><span class="k">sed</span> <span class="s">'s/old/new/g'</span> file.txt <span class="c"># 把 old 全部替换成 new</span>
+<span class="k">sed</span> -n <span class="s">'2,5p'</span> file.txt     <span class="c"># 只打印第 2 到 5 行（-n=quiet 只输出处理的行）</span>
+<span class="k">sed</span> <span class="s">'/DEBUG/d'</span> file.txt    <span class="c"># 删掉含 DEBUG 的行</span></pre>
+      <p><code>sed</code>（<span class="acro">s</span>tream <span class="acro">e</span><span class="acro">d</span>itor） 是"流编辑器"，擅长对文本做替换、删除、筛选。<code>s/旧/新/g</code> 是最常用的替换写法，<code>g</code> 表示全局（一行内所有匹配）。</p>
+
+      <h3>awk：按字段算出来</h3>
+<pre><span class="c"># 打印日志每行的第 1 个和第 3 个字段（默认按空格分隔）</span>
+<span class="k">awk</span> <span class="s">'{print $1, $3}'</span> app.log
+
+<span class="c"># 统计第 3 列数值的总和</span>
+<span class="k">awk</span> <span class="s">'{sum += $3} END {print sum}'</span> data.txt
+
+<span class="c"># 只看第 1 列等于 ERROR 的行，打印其第 2 列</span>
+<span class="k">awk</span> <span class="s">'$1 == "ERROR" {print $2}'</span> app.log</pre>
+      <p><code>awk</code>（<span class="acro">a</span>ho, <span class="acro">w</span>einberger, <span class="acro">k</span>ernighan） 最强在"按列处理"。它把每行按分隔符切成 <code>$1</code>、<code>$2</code>… 字段，然后你可以筛选、计算、格式化输出。上面的 <code>{动作}</code> 会对每一行执行，<code>END{}</code> 里的动作在所有行处理完后执行一次。</p>
+      <div class="callout good" data-ico="🧰">
+        <span class="lbl">三剑客的分工，一句话记住</span>
+        <p><strong>grep 找行、sed 改文本、awk 切字段算数</strong>。遇到日志问题先想：我要"找"（grep）、"改"（sed）还是"按列算"（awk）？选对工具，事情就成了一半。</p>
+      </div>
+    </section>
+
+    <!-- 健壮性 -->
+    <section id="robust">
+      <h2><span class="num">04 / ROBUST</span>健壮性基线：从第一版就立规矩</h2>
+      <div class="sec-rule"></div>
+      <p>这是规划反复强调的一条：<strong>脚本从第一版起就按防错规范写</strong>。不是等出问题再补，而是下笔就这样写。写完要一步步查它跑得对不对，见下一节<a href="#debug">脚本调试：让每一步都看得见</a>。</p>
+<pre><span class="c">#!/bin/bash</span>
+<span class="k">set</span> -euo pipefail    <span class="c"> # 健壮性三件套，固定放在开头</span>
+
+<span class="c"># -e=errexit 任何命令失败就立即退出，不带着错误继续跑</span>
+<span class="c"># -u=nounset 用到未定义的变量就报错，避免空变量引发灾难</span>
+<span class="c"># -o=option（选项 pipefail）管道中任何一环失败都算失败（默认只看最后一个）</span>
+
+<span class="c"># 参数校验（-eq=equal 数值相等，判断 $# 是否为 0）：缺参数时给出可读提示</span>
+<span class="k">if</span> [ $# -eq 0 ]; <span class="k">then</span>
+    <span class="k">echo</span> <span class="s">"用法: $0 &lt;文件路径&gt;"</span> &gt;&amp;2
+    <span class="k">exit</span> 1
+<span class="k">fi</span>
+
+<span class="c"># 路径存在性校验（! -f：取反 + -f=file 普通文件）</span>
+<span class="k">if</span> [ ! -f <span class="s">"$1"</span> ]; <span class="k">then</span>
+    <span class="k">echo</span> <span class="s">"错误: 文件 $1 不存在"</span> &gt;&amp;2
+    <span class="k">exit</span> 1
+<span class="k">fi</span></pre>
+      <p>这三条里，<code>-u</code> 尤其能救命：想想<a class="xref" href="第06章_网络与传输.html">上一章</a>那个 <code>rm -rf $UNSET/*</code>（<span class="acro">r</span>e<span class="acro">m</span>ove） 的坑——如果脚本开头有 <code>set -u</code>，变量未定义会直接报错退出，就不会误删。</p>
+      <h3>shellcheck：静态检查清零</h3>
+      <pre><span class="k">shellcheck</span> myscript.sh    <span class="c"># 静态分析脚本，指出潜在问题</span></pre>
+      <p>规划的正向验收明确要求"三个脚本通过 <code>shellcheck</code>（<span class="acro">shell</span> <span class="acro">check</span>） 无告警"。写完脚本跑一遍 <code>shellcheck</code>，按提示改到没有告警，是交付前的固定动作。它能在运行前就发现引号、变量、退出码等常见问题，是极好的习惯。</p>
+      <div class="callout warn" data-ico="🧯">
+        <span class="lbl">退出码要会用来表达成败</span>
+        <p>脚本成功用 <code>exit 0</code>，失败用 <code>exit 1</code>（或其他非 0 值）。这样调用它的上层脚本或定时任务才能通过 <code>$?</code> 判断它有没有成功。错误分支要给可读提示（写到 <code>&gt;&amp;2</code>），而不是让脚本悄悄崩溃。</p>
+      </div>
+    </section>
+
+    <!-- 脚本调试 -->
+    <section id="debug">
+      <h2><span class="num">05 / DEBUG</span>脚本调试：让每一步都看得见</h2>
+      <div class="sec-rule"></div>
+      <p>健壮性规矩立好了，接下来要回答一个很自然的问题：写完之后，怎么确认脚本真的按你想的那样一步一步跑？这一节就来解决"看得见"的问题。</p>
+      <p>脚本其实就是程序——由解释器逐行执行，当然能调试。shell 脚本的"一步一步观察"不是靠打断点，而是靠<strong>追踪模式 <code>bash -x</code></strong>：每执行一条命令之前，先把<strong>变量展开之后的样子</strong>打印出来（行首带 <code>+</code>），紧接着才是真正的输出。这样你就能亲眼看到脚本到底跑了什么、变量变成了什么、判断走没走对分支。</p>
+<pre><span class="k">bash</span> -n myscript.sh   <span class="c"> # -n=noexec 只检查语法、不执行（改完先跑这个）</span>
+<span class="k">bash</span> -x myscript.sh   <span class="c"> # -x=xtrace 追踪执行：每条命令展开后打印在 + 后面</span>
+<span class="k">bash</span> myscript.sh arg1 <span class="c"> # 正常执行时把参数往后带；-x 同样可加</span></pre>
+      <p>下面这段小脚本，左边是源码，中间是 <code>-x</code> 打印出来的展开结果，右边是真正的输出——对照着看，就能体会"变量是在哪一步变成实际值的"：</p>
+      <figure class="figure">
+        <svg viewBox="0 0 680 214" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="bash -x 追踪逐行对照">
+          <rect x="20" y="14" width="640" height="186" rx="10" fill="#FFFFFF" stroke="#C9D6DC" stroke-width="0.5"/>
+          <line x1="248" y1="14" x2="248" y2="200" stroke="#C9D6DC" stroke-width="0.5"/>
+          <line x1="500" y1="14" x2="500" y2="200" stroke="#C9D6DC" stroke-width="0.5"/>
+          <line x1="20" y1="48" x2="660" y2="48" stroke="#C9D6DC" stroke-width="0.5"/>
+          <text x="36" y="38" font-size="13" font-weight="700" fill="#134A60">脚本源码</text>
+          <text x="264" y="38" font-size="13" font-weight="700" fill="#1D6B8A">bash -x 打印（+ 开头）</text>
+          <text x="516" y="38" font-size="13" font-weight="700" fill="#B4552A">实际输出</text>
+          <text x="36" y="78" font-size="13" font-family="monospace" fill="#334155">name="world"</text>
+          <text x="264" y="78" font-size="13" font-family="monospace" fill="#1D6B8A">+ name=world</text>
+          <text x="516" y="78" font-size="13" font-family="monospace" fill="#6c7d96">（无）</text>
+          <line x1="20" y1="92" x2="660" y2="92" stroke="#E7EEF1" stroke-width="0.5"/>
+          <text x="36" y="120" font-size="13" font-family="monospace" fill="#334155">echo "hello $name"</text>
+          <text x="264" y="120" font-size="13" font-family="monospace" fill="#1D6B8A">+ echo 'hello world'</text>
+          <text x="516" y="120" font-size="13" font-family="monospace" fill="#B4552A">hello world</text>
+          <line x1="20" y1="134" x2="660" y2="134" stroke="#E7EEF1" stroke-width="0.5"/>
+          <text x="36" y="162" font-size="13" font-family="monospace" fill="#334155">[ -f /etc/passwd ]</text>
+          <text x="264" y="162" font-size="13" font-family="monospace" fill="#1D6B8A">+ '[' -f /etc/passwd ']'</text>
+          <text x="516" y="162" font-size="13" font-family="monospace" fill="#6c7d96">（无）</text>
+          <text x="36" y="190" font-size="12" fill="#4A5863">注意 + 行里 $name 已经变成了 world——这就是"展开后"的样子。</text>
+        </svg>
+        <figcaption><code>-x</code> 追踪：命令行先展开、再执行，行首 <code>+</code> 是追踪标记，不是脚本输出。</figcaption>
+      </figure>
+
+      <h4 style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">跟着跑一遍：看判断走没走对分支</h4>
+      <p>光看图不够，下面这段脚本你直接复制到机器上跑两次。它的逻辑很简单：日志在就保留、不在就创建，最后把内容显示出来。重点不是脚本本身，而是两次追踪输出里那个判断行——第一次走 <code>else</code>，第二次走 <code>then</code>。</p>
+<pre><span class="c">#!/bin/bash</span>
+log="/tmp/trace_demo.log"
+<span class="k">if</span> [ -f <span class="s">"$log"</span> ]; <span class="k">then</span>
+    <span class="k">echo</span> <span class="s">"日志已存在，这次不覆盖"</span>
+<span class="k">else</span>
+    <span class="k">echo</span> <span class="s">"日志不存在，创建它"</span>
+    <span class="k">echo</span> <span class="s">"first line"</span> &gt; <span class="s">"$log"</span>
+<span class="k">fi</span>
+<span class="k">echo</span> <span class="s">"现在文件内容："</span>
+<span class="k">cat</span> <span class="s">"$log"</span></pre>
+      <p>把脚本存到服务器上有两种办法。<strong>推荐第一种</strong>：在 FinalShell 连上的 Linux 终端里先敲下面第一行回车，再把上面脚本块用「复制全部」复制后粘贴进去，最后单独敲一行 <code>EOF</code> 回车：</p>
+<pre><span class="k">cat</span> &gt; /tmp/trace_demo.sh &lt;&lt;'EOF'
+<span class="c"># 把上面那段脚本整块粘贴到这里</span>
+EOF</pre>
+      <p>第二种：在 Windows 本机用 Notepad++ 把脚本存成 <code>trace_demo.sh</code>，再用 FinalShell 的上传功能传到服务器的 <code>/tmp</code> 目录。注意别存成 <code>trace_demo.sh.txt</code>——Windows 默认隐藏扩展名，容易多带一个后缀，Linux 下就不会按 shell 脚本执行了。</p>
+      <div class="callout warn" data-ico="⚠️">
+        <span class="lbl">Windows 存的文件带 CRLF 换行，会让脚本报语法错</span>
+        <p>这种方式传上去的脚本，行尾是 Windows 的 <code>\r\n</code>（CRLF），而 Linux 只认 <code>\n</code>（LF）。多出来的 <code>\r</code> 粘在 <code>fi</code>、<code>then</code> 这些关键字后面，bash 就不认它们了，典型报错是<strong>"语法错误：未预期的文件结束符"</strong>——明明写了 <code>fi</code> 却像没写一样。两种解法，任选其一：</p>
+<pre><span class="c"># 解法一：在 Linux 上把 \r 去掉（推荐，一条命令搞定）</span>
+<span class="k">sed</span> -i 's/\r$//' /tmp/trace_demo.sh   <span class="c"> # -i=in-place 原地修改；把每行行尾的 \r 删掉</span>
+<span class="k">bash</span> -n /tmp/trace_demo.sh            <span class="c"> # 再查一次语法，没输出就对了</span>
+
+<span class="c"># 解法二：在 Windows 的 Notepad++ 里先转好再传</span>
+<span class="c"># 菜单：编辑 → 换行符转换 → 转换为 Unix（LF），保存后再上传</span></pre>
+        <p><strong>Notepad++ 可以继续用</strong>——问题不在编辑器，而在它默认按 Windows 习惯存成 CRLF。想一劳永逸：菜单「设置 → 首选项 → 新建文档」，把格式默认选成 <strong>Unix (LF)</strong>，以后新建的脚本存出来就是 LF；已经写好的文件则用上面解法二转换一次。右下角状态栏能看到当前是 <code>Windows (CRLF)</code> 还是 <code>Unix (LF)</code>，双击它也能直接切换。</p>
+        <p>以后凡是"Windows 写、传去 Linux 跑"的脚本（<code>.sh</code>、Python 等）都先过这一关；反过来在 Linux 终端里用上面第一种 heredoc 办法粘贴生成的，行尾天然是 LF，不用转。</p>
+      </div>
+      <p>脚本就位后，照下面三行敲：<code>cat</code>（<span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate）显示文件内容，<code>-f</code>（file 普通文件）判断文件是否存在。</p>
+<pre><span class="k">bash</span> -n /tmp/trace_demo.sh   <span class="c"> # 先查语法：没有报错就说明语法没问题</span>
+<span class="k">bash</span> -x /tmp/trace_demo.sh   <span class="c"> # 第一次追踪运行：看判断走了哪个分支</span>
+<span class="k">bash</span> -x /tmp/trace_demo.sh   <span class="c"> # 再跑一次：同一个判断，走的分支变了</span></pre>
+      <p class="expect" style="color:var(--green);font-size:13px;line-height:1.7"><b>第一次应看到（节选）：</b><br>
+<code>+ log=/tmp/trace_demo.log</code><br>
+<code>+ '[' -f /tmp/trace_demo.log ']'</code><br>
+<code>+ echo 日志不存在，创建它</code><br>
+日志不存在，创建它<br>
+<code>+ echo 'first line'</code><br>
+<code>+ echo 现在文件内容：</code><br>
+现在文件内容：<br>
+<code>+ cat /tmp/trace_demo.log</code><br>
+first line</p>
+      <p class="expect" style="color:var(--green);font-size:13px;line-height:1.7"><b>第二次应看到（节选）：</b><br>
+<code>+ '[' -f /tmp/trace_demo.log ']'</code><br>
+<code>+ echo 日志已存在，这次不覆盖</code><br>
+日志已存在，这次不覆盖<br>
+<code>+ cat /tmp/trace_demo.log</code><br>
+first line</p>
+      <p>对比两次：<code>+ '[' -f /tmp/trace_demo.log ']'</code> 这行一模一样，可下一行 <code>+ echo ...</code> 变了——追踪输出把"判断走了哪个分支"明明白白摆在你面前。行首 <code>+</code> 依旧是追踪标记，不是脚本打印的内容。</p>
+      <p>再自己改一改：把 <code>-f</code> 换成 <code>-d</code>（directory 目录），或把 <code>log</code> 改成你自己的文件路径，重新跑一遍；也可以只在关键几行前后加 <code>set -x</code> / <code>set +x</code>，只追踪那一段。想练"变量为什么变成空值"，接着做<a href="#drills">章末练习第 8 题</a>。</p>
+      <p>只想追踪脚本里的某一段，就在那段前后加 <code>set -x</code> 和 <code>set +x</code>（<code>+</code> 是关闭），比全程 <code>-x</code> 清爽。另外有两个"不用跑"的检查：<code>bash -n</code> 只查语法错误，<code>shellcheck</code>（见上一节）能在运行前指出潜在问题——它们和 <code>-x</code> 是互补的三种手段。</p>
+      <div class="callout" data-ico="🔀">
+        <span class="lbl">和 Python 断点调试的区别</span>
+        <p><code>-x</code> 是"边跑边打印"，把每一步摊开给你看，但<strong>不会停下来等你操作</strong>，也不能中途改变量。而<a class="xref" href="第11章_断点调试.html">第 11 章</a>的 F5 / 单步 / 变量面板是真正的图形断点调试：程序暂停、逐行走、随时看变量。shell 脚本也能用图形调试器（VS Code 的 <strong>Bash Debug</strong> 插件），但对这种短脚本，<code>bash -x</code> 通常更直接。</p>
+      </div>
+
+      <h4 id="vscode-bash-debug" style="font-size:15px;margin:20px 0 8px;color:var(--brand-deep)">真要图形断点调试：Bash Debug 插件怎么用</h4>
+      <p>如果脚本变长、逻辑变绕，<code>bash -x</code> 那一堆打印就看花眼了，这时可以上 VS Code 的图形调试。插件全名叫 <strong>Bash Debug</strong>（作者 rogalmic）——在 VS Code 扩展市场搜 "Bash Debug" 安装即可。但有个关键点：<strong>插件只是个界面，真正干活的命令行调试器是 <code>bashdb</code>（bash debugger）</strong>，它不随插件自带，得另外装，否则按 F5 会报找不到 <code>bashdb</code>。</p>
+      <p>两步准备：装插件，再装 <code>bashdb</code>（openEuler 上用 <code>dnf</code>（<span class="acro">d</span>a<span class="acro">n</span>di<span class="acro">f</span>ied yum 包管理器）安装）：</p>
+<pre><span class="k">sudo</span> dnf install bashdb   <span class="c"> # 装底层调试器 bashdb（dnf=包管理器；sudo=以管理员身份执行）</span>
+<span class="k">bashdb</span> --version          <span class="c"> # 能打印版本号就说明装好了</span></pre>
+      <p>然后建调试配置。用 VS Code 打开<strong>脚本所在的文件夹</strong>（不是单个文件），按 <code>Ctrl+Shift+D</code> 打开"运行和调试" → 点"创建 launch.json 文件" → 选 Bash Debug，会生成 <code>.vscode/launch.json</code>，把内容改成：</p>
+<pre>{
+  <span class="s">"version"</span>: <span class="s">"0.2.0"</span>,
+  <span class="s">"configurations"</span>: [{
+    <span class="s">"type"</span>: <span class="s">"bashdb"</span>,
+    <span class="s">"request"</span>: <span class="s">"launch"</span>,
+    <span class="s">"name"</span>: <span class="s">"调试当前脚本"</span>,
+    <span class="s">"program"</span>: <span class="s">"${file}"</span>,
+    <span class="s">"args"</span>: []
+  }]
+}</pre>
+      <p>最后三步就能调试了：① 在脚本行号左边点一下，出现<strong>红点</strong>就是断点；② 打开要调试的脚本，按 <code>F5</code> 启动；③ 程序会在断点处<strong>真的停下来</strong>，用顶部那条工具条继续、单步跳过、单步进入，左侧"变量"面板看当前值——这就是和 <code>-x</code> 最大的不同：能停、能一步步走。</p>
+      <div class="callout warn" data-ico="⚠️">
+        <span class="lbl">两个最常见的坑</span>
+        <p><strong>断点不停</strong>：多半是 <code>launch.json</code> 没建在脚本所在文件夹，或 <code>type</code> 写错（必须小写 <code>bashdb</code>）；红点是空心就说明配置没加载。<strong>提示找不到 bashdb</strong>：插件自身不带它，按上面的 <code>dnf install bashdb</code> 装上。另外脚本记得存成 LF 换行、第一行有 shebang，否则又回到前面的语法错。</p>
+      </div>
+    </section>
+
+    <!-- 定时任务 -->
+    <section id="cron">
+      <h2><span class="num">06 / CRON</span>定时任务：让它按时自动跑</h2>
+      <div class="sec-rule"></div>
+      <pre><span class="k">crontab</span> -e        <span class="c">                 # 编辑当前用户的定时任务（-e=edit 编辑）</span>
+
+<span class="c"># 每行一个任务，五个时间字段：分 时 日 月 周 + 要执行的命令</span>
+0 2 * * * /home/lg/backup.sh      <span class="c"> # 每天凌晨 2 点执行</span>
+*/5 * * * * /home/lg/check.sh     <span class="c"> # 每 5 分钟执行一次</span>
+0 9 * * 1 /home/lg/report.sh      <span class="c"> # 每周一早上 9 点</span></pre>
+      <p>五个时间字段的顺序要记牢：<strong>分、时、日、月、周</strong>。<code>*</code> 表示"每个"，<code>*/5</code> 表示"每 5 个单位"。改完保存即生效，不用重启什么服务。</p>
+
+      <h4 id="cron-what" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">它是什么：一张"排班表"，不是脚本</h4>
+      <p><code>crontab</code>（<span class="acro">cron</span> <span class="acro">tab</span>le）由 cron（时间）和 table（表）拼成，合起来就是<strong>定时任务表</strong>。它不是 Windows 里的 BAT 批处理文件——BAT 是"要干的活"本身（相当于 Linux 的 <code>.sh</code> 脚本），而 crontab 只管<strong>什么时候叫哪个脚本起来</strong>，对应 Windows 的"任务计划程序"。表里不装程序，到点被它叫起来的那条命令或脚本，才是真正干活的。</p>
+      <p>这张"表"本身是服务器上的一个文本文件：<code>/var/spool/cron/lg</code>（<code>lg</code> 是你的用户名，每个用户各一份；系统级的在 <code>/etc/crontab</code> 和 <code>/etc/cron.d/</code>，要 root 才能动）。但平时<strong>别直接去改这个文件</strong>——改了没人校验格式，后台也不一定知道。用 <code>crontab</code> 命令管它：<code>crontab -e</code>（<code>-e</code>=edit 编辑）打开表并校验，<code>crontab -l</code>（<code>-l</code>=list 列出）查看，<code>crontab -r</code>（<code>-r</code>=remove 删除）清空整张表。真正按表执行的是后台服务 <strong>crond</strong>（cron daemon，cron 守护进程）——它每分钟醒来对一次时间，哪一行到点，就切到你的用户身份把那行命令跑起来。</p>
+
+      <h4 id="cron-perm" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">权限边界：每张表只以它主人的身份跑</h4>
+      <p>每张 crontab 到点执行时，crond 是按<strong>那个用户自己的身份</strong>去跑，<strong>不会替你提权</strong>——所以"人人一份表"不等于"人人能干任何事"。<code>lg</code> 的表里写下的任务，最多只能做 <code>lg</code> 手动登录时能做的事：读写自己的文件、跑自己的程序；换成安装软件、重启系统服务这类管理动作，或者去读 <code>/etc/shadow</code>，在 <code>lg</code> 的表里一样做不到（要么被拒，要么因没有终端可输密码而失败）。只有 <code>root</code> 自己的 crontab 才带系统级权限——用 <code>sudo crontab -e</code>（<span class="acro">s</span>ubstitute <span class="acro">u</span>ser an<span class="acro">d</span> d<span class="acro">o</span>，以 root 身份执行）打开编辑的就是它，动之前要想清楚。</p>
+      <p>想亲眼确认身份，可以在 <code>crontab -e</code> 里加一行打印当前身份，跑一轮后看结果：</p>
+<pre>* * * * * id &gt;&gt; /tmp/whoami.log 2&gt;&amp;1</pre>
+      <p>等一两分钟后 <code>cat /tmp/whoami.log</code>：在 <code>lg</code> 的表里写，会看到类似 <code>uid=1000(lg) gid=1000(lg) groups=...</code>；用 <code>sudo crontab -e</code> 写同一行，看到的是 <code>uid=0(root)</code>。<code>id</code>（<span class="acro">i</span><span class="acro">d</span>entity，身份）就是打印当前用户和所属组（<a class="xref" href="第04章_文件系统与权限.html">第 04 章</a>见过）。<strong>定时只决定"什么时候跑"，不改变"以谁的身份跑"。</strong></p>
+      <p>管理员想限制谁能用 <code>crontab</code>，可以用白名单/黑名单文件：<code>/etc/cron.allow</code>（列在里面的用户才允许）或 <code>/etc/cron.deny</code>（列在里面的禁止）；默认设置因发行版而异，但普通用户一般都能管自己那张表。真正的系统级任务不要塞进普通用户的表，而是由管理员用 root 放进 <code>/etc/crontab</code> 或 <code>/etc/cron.d/</code>。</p>
+
+      <h4 id="cron-add" style="font-size:16px;margin:22px 0 8px;color:var(--brand-deep)">跟着做一遍：往表里加一个每分钟跑的任务</h4>
+      <p>完整流程就三步：<strong>先把脚本手动跑通 → 用 <code>crontab -e</code> 加一行 → 保存后等一两分钟看结果</strong>。下面用 <code>/home/lg</code> 下的测试脚本走一遍，不动任何正事。</p>
+      <p><strong>第 1 步：准备脚本，先手动跑通。</strong>在终端里整块粘贴：</p>
+<pre><span class="k">cat</span> &gt; /home/lg/cron_test.sh &lt;&lt;'EOF'
+#!/bin/bash
+echo "$(date '+%F %T') 跑了一次"
+EOF
+<span class="k">chmod</span> +x /home/lg/cron_test.sh    <span class="c"> # 给脚本加上可执行权限（x=execute 执行）</span>
+<span class="k">/home/lg/cron_test.sh</span>             <span class="c"> # 手动跑一次，屏幕上应出现带时间的"跑了一次"</span></pre>
+      <p><strong>第 2 步：<code>crontab -e</code>，在最后一行加任务。</strong>第一次打开会先问用哪个编辑器，不熟 vim 就选 <code>nano</code>（保存：<code>Ctrl+O</code> 再回车；退出：<code>Ctrl+X</code>；若用 vim 则是 <code>Esc</code> → <code>:wq</code> 回车）。在表末尾另起一行写：</p>
+<pre>* * * * * /home/lg/cron_test.sh &gt;&gt; /home/lg/cron.log 2&gt;&amp;1</pre>
+      <p>前面五个 <code>*</code> 就是"每分钟"；命令写<strong>绝对路径</strong>；末尾把输出和报错一起追加到 <code>cron.log</code>，否则跑了你也看不见。</p>
+      <p><strong>第 3 步：确认、等结果。</strong>保存退出后 <code>crontab -l</code> 应能原样看到这行，等 1~2 分钟再查日志：</p>
+<pre><span class="k">crontab</span> -l                <span class="c"> # 列出当前用户的定时任务，确认那行已经加上了</span>
+<span class="k">sleep</span> 125                 <span class="c"> # 等两分钟，让它至少跑一轮（125 秒能跨过整分）</span>
+<span class="k">cat</span> /home/lg/cron.log     <span class="c"> # 应看到一行或两行带时间的"跑了一次"</span></pre>
+      <p>看着日志里真的多出带时间的记录，这个任务就算挂上了。验完记得再 <code>crontab -e</code> 把那行删掉——测试任务留着会一直每分钟跑。<strong><code>crontab -r</code> 是清空整张表，别当删除单行用。</strong></p>
+
+      <p>常用时间写法对照：</p>
+      <table>
+        <thead><tr><th style="width:32%">时间字段写法</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td><code>* * * * *</code></td><td>每分钟</td></tr>
+          <tr><td><code>*/5 * * * *</code></td><td>每 5 分钟</td></tr>
+          <tr><td><code>0 * * * *</code></td><td>每小时整点</td></tr>
+          <tr><td><code>30 18 * * 1-5</code></td><td>周一到周五 18:30</td></tr>
+          <tr><td><code>0 2 * * *</code></td><td>每天凌晨 2:00</td></tr>
+          <tr><td><code>0 9 * * 1</code></td><td>每周一 9:00</td></tr>
+          <tr><td><code>0 0 1 * *</code></td><td>每月 1 号 0:00</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn" data-ico="⏰">
+        <span class="lbl">添加定时任务最容易踩的坑</span>
+        <p><strong>① 命令和文件都写绝对路径。</strong>cron 运行时的 <code>PATH</code> 很短（大致只有 <code>/usr/bin:/bin</code>），也不在你登录时的当前目录，<code>./script.sh</code>、依赖别的环境变量的命令都会找不到。脚本内部用到的文件路径也要写全。</p>
+        <p><strong>② 脚本自己能独立跑起来。</strong>加过可执行权限、第一行有 <code>#!/bin/bash</code>；或者把任务写成 <code>bash /home/lg/cron_test.sh</code>，用 <code>bash</code> 显式去跑。</p>
+        <p><strong>③ 输出一定重定向到日志。</strong>cron 没有终端，输出默认走邮件，屏幕上什么也看不到、报错也无处查。统一用 <code>&gt;&gt; /home/lg/cron.log 2&gt;&amp;1</code> 追加，出了问题才有据可查。</p>
+        <p><strong>④ 命令里的 <code>%</code> 要写成 <code>\%</code>。</strong>cron 把 <code>%</code> 当换行符：写 <code>date +%F</code> 会被截断，要写 <code>date +\%F</code>。</p>
+        <p><strong>⑤ 别直接编辑 <code>/var/spool/cron/lg</code>。</strong>用 <code>crontab -e</code> 才会校验格式、保存即通知 crond 生效；直接改文件可能不生效。</p>
+      </div>
+
+      <p>想确认 cron 到底有没有叫它：除了看脚本自己写的日志，还能查系统记录——<code>journalctl</code>（<span class="acro">journal</span> <span class="acro">c</span>on<span class="acro">t</span>ro<span class="acro">l</span>）加 <code>-u crond</code>（<code>-u</code>=unit 服务单元）看 cron 服务的日志；<code>/var/log/cron</code> 里也有执行记录（这个文件通常要 root 才读得到）。</p>
+      <p><code>at</code> 用于一次性的定时任务，<code>systemd timer</code> 是另一种机制——两者了解即可，日常 <code>crontab</code> 最常见。</p>
+    </section>
+
+    <!-- 实战脚本 -->
+    <section id="scripts">
+      <h2><span class="num">07 / SCRIPTS</span>三个实战脚本（规划指定）</h2>
+      <div class="sec-rule"></div>
+      <p>下面三份都是<strong>可以直接存盘运行</strong>的完整脚本，不是思路草稿。用法统一：把代码存成 <code>.sh</code> 文件，<code>chmod +x</code>（<span class="acro">ch</span>ange <span class="acro">mo</span><span class="acro">d</span>e 加执行权）后 <code>./脚本名.sh</code> 运行。每一步都带注释，注释里照样标出缩写参数的英文全称——照着敲一遍，比只读懂。</p>
+
+      <div class="task"><div class="t">脚本 1 · 磁盘使用率超 80% 告警</div><p>用 <code>df -h</code>（<span class="acro">d</span>isk <span class="acro">f</span>ree） 取使用率，超过 80% 就输出告警。写完对照 FinalShell 监控面板验证数值一致。</p></div>
+<pre><span class="c">#!/bin/bash                          # shebang 声明用 bash 执行；要 ./脚本 直接运行才必须有（第一行，文件开头两个字节）</span>
+<span class="k">set</span> -euo pipefail                     <span class="c"> # -e=errexit 出错即停，-u=nounset 未定义变量报错，-o pipefail 管道中任一环失败即失败</span>
+
+THRESHOLD=80                         <span class="c">  # 告警阈值：使用率超过 80%</span>
+
+<span class="c"># df -h：按分区看磁盘（-h=human-readable 人类可读容量）；-P=POSIX 输出，保证每行不折行、便于解析</span>
+<span class="c"># awk 取第 5 列（Use% 使用率），去掉 % 号后与阈值比较</span>
+<span class="k">df</span> -hP | <span class="k">awk</span> -v t=<span class="s">"$THRESHOLD"</span> <span class="s">'</span>
+<span class="s">  NR&gt;1 {                               # NR=number of record 行号，跳过表头</span>
+<span class="s">    use=$5; sub(/%/,"",use);           # sub 去掉百分号</span>
+<span class="s">    if (use+0 &gt;= t) printf "⚠  %s  使用率 %s%%  超过 %s%%\n", $6, use, t</span>
+<span class="s">  }</span>
+<span class="s">'</span></pre>
+      <p>跑一下，把输出和 FinalShell 左侧"磁盘/系统信息"面板里的分区占用对一对，数值应当一致。<code>awk -v</code> 里的 <code>-v</code>=variable 变量赋值，把 shell 变量 <code>$THRESHOLD</code> 传进 awk。</p>
+
+      <div class="task"><div class="t">脚本 2 · 清理 /tmp 下 7 天前的临时文件</div><p>用本章学的 <code>find /tmp -mtime +7</code> 找出旧文件，配合参数校验和 <code>set -euo pipefail</code>。务必先"列出来看看"再删除。</p></div>
+<pre><span class="c">#!/bin/bash</span>
+<span class="k">set</span> -euo pipefail
+
+DAYS=7
+
+<span class="c"># 第一步：先列出来看（-type f=只找普通文件；-mtime +7=修改时间超过 7 天）</span>
+<span class="k">echo</span> <span class="s">"=== 将清理以下 ${DAYS} 天前的文件（先只看不删）==="</span>
+<span class="k">find</span> /tmp -type f -mtime +<span class="s">"$DAYS"</span> -print
+
+<span class="c"># 第二步：确认无误再删（-delete=直接删除；删除前务必先看上面列出的清单）</span>
+<span class="k">find</span> /tmp -type f -mtime +<span class="s">"$DAYS"</span> -delete</pre>
+      <p>这里的 <code>+7</code> 是"严格大于 7 天"（即 8 天及以上），<code>-7</code> 才是"7 天以内"，别写反。<code>-print</code>=打印路径（默认动作，写出来是提醒自己"这一步只看不删"）。<code>-delete</code> 是 find 自带的删除动作，比 <code>-exec rm {} \;</code> 更简洁；命令行没有回收站，删前那一步"列出来看看"就是你的安全带。</p>
+
+      <div class="task"><div class="t">脚本 3 · 参数化日志分析</div><p>接收文件路径作为 <code>$1</code>，校验参数与路径，用三剑客统计报错条数并输出。这是三剑客与健壮性规范的结合练习。</p></div>
+<pre><span class="c">#!/bin/bash</span>
+<span class="k">set</span> -euo pipefail
+
+<span class="c"># ① 校验参数个数：$#=参数个数，不给路径就提示用法并退出</span>
+<span class="k">if</span> [ <span class="s">"$#"</span> -ne 1 ]; <span class="k">then</span>
+  <span class="k">echo</span> <span class="s">"用法: $0 &lt;日志文件路径&gt;"</span>   <span class="c">      # $0=脚本自身名字</span>
+  <span class="k">exit</span> 1
+<span class="k">fi</span>
+
+LOG=<span class="s">"$1"</span>                            <span class="c">     # $1=第一个参数，即传进来的日志文件</span>
+
+<span class="c"># ② 校验路径：-f=是普通文件，-r=可读（-e=exists 存在的更宽泛判断此处不够用）</span>
+<span class="k">if</span> [ ! -f <span class="s">"$LOG"</span> ] || [ ! -r <span class="s">"$LOG"</span> ]; <span class="k">then</span>
+  <span class="k">echo</span> <span class="s">"错误：文件不存在或不可读：$LOG"</span>
+  <span class="k">exit</span> 1
+<span class="k">fi</span>
+
+<span class="c"># ③ 三剑客统计：grep 找 ERROR 行，wc -l 数行数（-l=lines 行数）</span>
+CNT=$(<span class="k">grep</span> -c <span class="s">"ERROR"</span> <span class="s">"$LOG"</span> || <span class="k">true</span>)   <span class="c"> # -c=count 计数；||true 防止"0 行"时 grep 退出码非 0 触发 -e</span>
+<span class="k">echo</span> <span class="s">"报错条数：$CNT"</span>
+
+<span class="c"># ④ 用 awk 再算一次占比，交叉验证三剑客结果</span>
+<span class="k">awk</span> -v c=<span class="s">"$CNT"</span> <span class="s">'END{printf "ERROR 占比 %.1f%%\n", c/NR*100}'</span> <span class="s">"$LOG"</span></pre>
+      <p>运行：<code>./log_analyze.sh /var/log/messages</code>。这份脚本把"参数校验 + 路径校验 + 三剑客统计 + 健壮性基线"串成了一条完整链路，也是规划里"参数化"要求的核心。<code>-ne</code>=not equal 不等于，<code>||</code>=或者。</p>
+
+      <div class="task"><div class="t">加餐 · 挂上定时任务</div><p>用 <code>crontab -e</code> 把脚本 1 挂成每 5 分钟执行一次，观察日志输出，确认它真的按时跑了。</p></div>
+<pre><span class="c"># 编辑当前用户的定时任务表：-e=edit 编辑（-l=list 列出，-r=remove 删除）</span>
+<span class="k">crontab</span> -e
+
+<span class="c"># 在打开的文件里加一行（五个时间字段 + 命令）：</span>
+<span class="c"># ┌──── 分钟 (0-59)，*/5 表示每 5 分钟</span>
+<span class="c"># │  ┌── 小时 (0-23)</span>
+<span class="c"># │  │  ┌── 日 (1-31)</span>
+<span class="c"># │  │  │  ┌── 月 (1-12)</span>
+<span class="c"># │  │  │  │  ┌── 周 (0-7，0 和 7 都是周日)</span>
+*/5 * * * * /bin/bash /home/lg/scripts/disk_alert.sh &gt;&gt; /home/lg/disk_alert.log 2&gt;&amp;1
+
+<span class="c"># &gt;&gt; 追加写入日志；2&gt;&amp;1 把错误输出合并到标准输出，一起记进日志</span>
+<span class="k">crontab</span> -l                         <span class="c"> # -l=list 列出，确认任务真的挂上了</span></pre>
+      <p>等 5 分钟，<code>cat</code>（<span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate）一下 <code>/home/lg/disk_alert.log</code>，应当能看到告警输出——这就确认它真的按时跑了。路径按你自己的实际目录改。</p>
+    </section>
+
+    <!-- 验收 -->
+    <section id="verify">
+      <h2><span class="num">08 / VERIFY</span>验收与故障注入</h2>
+      <div class="sec-rule"></div>
+      <h3>正向验收</h3>
+      <table>
+        <thead><tr><th style="width:34%">验收项</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td>shellcheck 清零</td><td>三个脚本通过检查、无告警</td></tr>
+          <tr><td>异常处理</td><td>参数缺失或路径不存在时有明确提示而非崩溃</td></tr>
+          <tr><td>日志分析</td><td>能用三剑客从日志中提取报错并统计</td></tr>
+          <tr><td>定时任务</td><td>cron 任务按周期执行成功</td></tr>
+        </tbody>
+      </table>
+      <h3>故障注入：异常入参与语法错误</h3>
+<pre><span class="c"># ① 传入不存在的路径、留空必填参数 → 应看到可读错误提示</span>
+<span class="k">bash</span> analyze.sh                  <span class="c">  # 缺参数</span>
+<span class="k">bash</span> analyze.sh /no/such/file     <span class="c"> # 路径不存在</span>
+
+<span class="c"># ② 制造语法错误，练习读报错</span>
+<span class="c">#    比如把 if 写成 iff，运行后 bash 会指出出错行号</span>
+<span class="k">bash</span> -n script.sh   <span class="c">               # -n=noexec 只检查语法不执行，定位错误的好办法</span></pre>
+      <div class="callout" data-ico="🔁">
+        <span class="lbl">套用闭环</span>
+        <p>现象（脚本报错/崩溃）→ 定位（读错误提示、<code>bash -n</code>（<span class="acro">b</span>ourne <span class="acro">a</span>gain <span class="acro">sh</span>ell） 查语法）→ 验证（确认是参数还是语法问题）→ 修复（补校验、改语法、<code>shellcheck</code> 复查）。</p>
+      </div>
+    </section>
+
+        <!-- 章末练习 -->
+    <section id="drills">
+      <h2><span class="num">EX / DRILLS</span>章末练习：想一想，再动手</h2>
+      <div class="sec-rule"></div>
+      <p class="drills-intro">下面 8 道题覆盖本章各节要点，每题都写明<strong>用意</strong>与<strong>准确答案</strong>，并给出手把手的<strong>动手做</strong>步骤——跟着敲、看结果、作判断。先自己想，再看答案。</p>
+      <div class="drill">
+        <p class="q">1. 脚本开头 set -euo pipefail 的三个开关各防住哪类错误？如果去掉 -u，最典型的翻车场景是什么？</p>
+        <p class="why"><b>用意：</b>把健壮性三件套从"照抄"变成"理解每个开关防什么"，这是本章核心重点。</p>
+        <p class="key"><b>准确答案：</b>-e（errexit）命令失败即停，避免带错继续；-u（nounset）引用未定义变量报错，避免 rm -rf $UNSET/* 这类清空灾难；pipefail 让管道中任一环失败即失败，避免只看到最后一条成功。去掉 -u，未定义变量会被当空串，可能拼出危险路径。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>故意去掉 <code>-u</code>，看"未定义变量"如何静默翻车：
+<pre>cat &gt; /tmp/t.sh &lt;&lt;'EOF'
+#!/bin/bash
+set -u
+echo "开始"
+echo $NOT_DEFINED
+echo "结束"
+EOF
+bash /tmp/t.sh</pre>
+<p class="expect"><b>应看到：</b>在 <code>echo $NOT_DEFINED</code> 处报 <code>unbound variable</code> 并停止，"结束"没打印。<b>判断：</b><code>-u</code>（nounset）让引用未定义变量直接报错；去掉它，未定义变量会被当空串，在 <code>rm -rf $DIR/*</code> 这类场景可能拼出危险路径。<code>-e</code>（errexit）让命令失败即停、<code>pipefail</code> 让管道任一环失败即失败——三个开关各防一类错误。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">2. 为什么"先列出来看看再删除"在清理脚本里是必须的步骤，而不能用一句 rm -rf 直接了事？</p>
+        <p class="why"><b>用意：</b>把"无回收站 + 变量风险"的事实转化为可靠脚本的设计原则。</p>
+        <p class="key"><b>准确答案：</b>先 find -print / echo 预览确认范围，能发现通配过宽、路径拼错等问题；命令行删除不可逆，预览是唯一的后悔药。配合 -u、限定路径、避免根目录通配。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>把"先列出来看看"做成脚本里的固定动作：
+<pre>find /tmp -maxdepth 1 -name '*.tmp' -print</pre>
+<p class="expect"><b>应看到：</b>即将被删的文件清单。<b>判断：</b>核对清单能发现通配过宽、路径拼错等问题。命令行删除不可逆，<code>-print</code> 预览是唯一的后悔药；确认范围后再把 <code>-print</code> 换成 <code>-delete</code>。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">3. crontab 里写 */5 * * * * 与写 5 * * * * 有什么不同？一个脚本挂上定时任务后，为什么还要把输出重定向到日志？</p>
+        <p class="why"><b>用意：</b>理解 cron 时间字段语法与"无人值守时需要可追溯"的工程习惯。</p>
+        <p class="key"><b>准确答案：</b>*/5 是每 5 分钟执行一次，5 * * * * 是每小时的第 5 分钟执行一次。cron 任务没有终端显示输出，重定向到日志（&gt;&gt; file 2&gt;&amp;1）才能事后确认它真的跑了、有没有报错。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>写一个每分钟执行一次的任务，用日志验证它"真的跑了"：
+<pre>crontab -e
+# 在编辑器里加一行（注意 &gt;&gt; 与 2&gt;&amp;1）：
+* * * * * echo "$(date) ok" &gt;&gt; /tmp/mycron.log 2&gt;&amp;1</pre>
+<p class="expect"><b>应看到：</b>保存后提示 <code>crontab: installing new crontab</code>。<b>判断：</b><code>*</code> 表示每（分钟/小时/日…），所以 <code>* * * * *</code> 是每分钟；<code>*/5 * * * *</code> 才是每 5 分钟，<code>5 * * * *</code> 是每小时第 5 分钟。</p></li>
+<li>等一分钟，查看日志确认：
+<pre>tail -3 /tmp/mycron.log</pre>
+<p class="expect"><b>应看到：</b>至少一行形如 <code>Tue Dec 15 16:37:01 CST 2026 ok</code>。<b>判断：</b>cron 任务没有终端可以显示输出，只有把输出重定向到日志（<code>&gt;&gt; file 2&gt;&amp;1</code>）才能事后确认它跑了没有、有没有报错。（验证完记得 <code>crontab -e</code> 删掉这行。）</p></li>
+        </ol>
+      </div>
+      </div>
+    
+      <div class="drill">
+        <p class="q">4. 一个脚本的开头通常要写 shebang 和 set -euo pipefail。它们各自起什么作用？</p>
+        <p class="why"><b>用意：</b>把脚本健壮性的两条基线讲清：shebang 决定用谁解释，set 决定出错时怎么办。这是"从第一版就立规矩"的核心。</p>
+        <p class="key"><b>准确答案：</b>shebang（如 #!/bin/bash）写在第一行，指明用哪个解释器执行脚本；set -e 让脚本在任一条命令失败时立即退出，不带着错误往下跑；set -u 把未定义的变量当错误；set -o pipefail 让管道中任一环失败就算失败（默认只看最后一个命令）。三者合用能及早暴露问题，而不是静默地错下去。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>写一个最小脚本，故意触发未定义变量，看看 -u 怎么拦住它：
+<pre>cat &gt; /tmp/setdemo.sh &lt;&lt; 'EOF'
+#!/bin/bash
+set -euo pipefail
+echo "start"
+echo "值为：$UNDEFINED_VAR"
+echo "end"
+EOF
+chmod +x /tmp/setdemo.sh
+bash /tmp/setdemo.sh</pre>
+<p class="expect"><b>应看到：</b>打印 start 后报 unbound variable 并停止，end 不会出现。<b>判断：</b>没有 -u 时脚本会用空值继续跑，错误被掩盖——这就是健壮性基线的价值。</p></li>
+<li>去掉 -u 再跑一次，对比差别：
+<pre>sed 's/set -euo pipefail/set -e/' /tmp/setdemo.sh &gt; /tmp/setdemo2.sh
+bash /tmp/setdemo2.sh</pre>
+<p class="expect"><b>应看到：</b>这次能跑到 end，中间那行显示空值。<b>判断：</b>对比可见 -u 把"静默出错"变成了"立即报错"。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">5. 重定向 >、>> 和管道 | 有什么区别？2>&1 又在做什么？</p>
+        <p class="why"><b>用意：</b>把"把命令串起来"这一节的三件核心工具分清，避免把覆盖写成追加、把错误丢在屏幕上。</p>
+        <p class="key"><b>准确答案：</b>> 把输出写到文件并覆盖原内容；>> 追加到文件末尾；| 把前一条命令的输出交给后一条当输入。2>&1 表示把标准错误（文件描述符 2）合并到标准输出（1），这样重定向时错误也能一起写进日志。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>对比覆盖与追加：
+<pre>echo first &gt; /tmp/redir.txt
+echo second &gt;&gt; /tmp/redir.txt
+cat /tmp/redir.txt</pre>
+<p class="expect"><b>应看到：</b>文件里依次是 first、second。<b>判断：</b>单个 > 覆盖，两个 >> 追加；写日志几乎总用 >>。</p></li>
+<li>把错误也一起收进日志：
+<pre>ls /no/such/path &gt; /tmp/log.txt 2&gt;&amp;1
+cat /tmp/log.txt</pre>
+<p class="expect"><b>应看到：</b>日志文件里能看到报错信息。<b>判断：</b>没有 2>&1 时错误仍打在屏幕上、日志是空的——定时任务里这会导致"日志空空却不知道为什么失败"。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">6. grep、sed、awk 号称文本三剑客，各自擅长什么？举一个该用 awk 而不该用 sed 的场景。</p>
+        <p class="why"><b>用意：</b>把三者的分工钉牢：找、改、算。遇到具体需求能选对工具，而不是一律 grep。</p>
+        <p class="key"><b>准确答案：</b>grep 擅长按模式找出符合条件的行；sed 擅长对行做替换、删除等流式编辑；awk 擅长按字段切分并做统计计算，是文本处理语言。要"按第 2 列分组求和"这类带字段和计算的活，awk 明显比 sed 合适——sed 没有字段与数值运算的概念。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>同一份数据，三种工具各干一件事：
+<pre>printf 'a 10\nb 20\nc 30\n' &gt; /tmp/trio.txt
+grep b /tmp/trio.txt
+sed 's/b/B/' /tmp/trio.txt
+awk '{sum+=$2} END {print sum}' /tmp/trio.txt</pre>
+<p class="expect"><b>应看到：</b>依次输出 b 那一行、把 b 改成 B 后的三行、以及 60。<b>判断：</b>找行用 grep、改字用 sed、按字段求和用 awk；最后那条 sed 做不到。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">7. crontab 里 */5 * * * * 和 5 * * * * 有什么不同？定时任务为什么必须把输出重定向到日志？</p>
+        <p class="why"><b>用意：</b>把定时任务这一高频运维动作讲透：时间表达式的读法，以及"看不见的输出"带来的排障困难。</p>
+        <p class="key"><b>准确答案：</b>五个字段依次是分、时、日、月、周。*/5 在"分"位表示每 5 分钟一次；5 在"分"位表示每小时的第 5 分钟一次。cron 任务没有终端，输出不会显示在屏幕上；不重定向就无处可查，失败时完全没有线索，所以要把标准输出和错误都追加到日志。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>看懂时间表达式，写好一条带日志的任务：
+<pre>crontab -l 2&gt;/dev/null | head -5
+(crontab -l 2&gt;/dev/null; echo '*/5 * * * * echo tick &gt;&gt; /tmp/cron_demo.log 2&gt;&amp;1') | crontab -
+crontab -l | tail -2</pre>
+<p class="expect"><b>应看到：</b>最后能看到新加的一行。<b>判断：</b>*/5 在分位表示每 5 分钟；>> 追加、2>&1 收错误，缺一不可。</p></li>
+<li>练习完毕记得删掉这条测试任务：
+<pre>(crontab -l | grep -v cron_demo) | crontab -
+crontab -l | grep -c cron_demo</pre>
+<p class="expect"><b>应看到：</b>最后输出 0，说明已清除。<b>判断：</b>测试任务留着会一直跑，练完清理是好习惯。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">8. 脚本跑出来变量是空的，但该写的赋值语句明明写了。用 bash -x 怎么定位？行首的 + 是脚本打印的吗？bash -n 和 shellcheck 能替代它吗？</p>
+        <p class="why"><b>用意：</b>把"脚本调试"这一独立节的三种手段分清：-x 看执行过程、-n 只查语法、shellcheck 做静态检查；同时弄清追踪标记的含义，避免把 + 当成脚本输出。</p>
+        <p class="key"><b>准确答案：</b><code>bash -x</code> 是追踪模式（xtrace）：每执行一条命令之前，先打印<strong>变量展开之后</strong>的命令，行首 <code>+</code> 是追踪标记，不是脚本输出。看到 <code>+ echo 'hello '</code> 里面变量是空的，就回头核对前面的赋值行——常见原因是变量名拼错。它边跑边打印，不会暂停。<code>bash -n</code> 只查语法、不执行，拼错变量名属于语义错误，它查不出来；<code>shellcheck</code> 能在运行前静态发现这类问题，但看不到运行时变量的实际展开值。三者互补，不能互相替代。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>故意把变量名拼错，先跑语法检查：
+<pre>cat &gt; /tmp/debugdemo.sh &lt;&lt;'EOF'
+#!/bin/bash
+nmae="world"
+echo "hello $name"
+EOF
+bash -n /tmp/debugdemo.sh</pre>
+<p class="expect"><b>应看到：</b>没有任何输出，退出码 0。<b>判断：</b><code>-n</code>（noexec）只查语法，拼错的变量名在语法上完全合法，所以它查不出来——这就是为什么还需要 -x。</p></li>
+<li>开追踪模式看变量展开后的真实命令：
+<pre>bash -x /tmp/debugdemo.sh</pre>
+<p class="expect"><b>应看到：</b>先打印 <code>+ nmae=world</code>，再打印 <code>+ echo 'hello '</code>，最后输出 <code>hello </code>（名字是空的）。<b>判断：</b>行首 <code>+</code> 是追踪标记，不是脚本输出；<code>'hello '</code> 里没有 world，说明 <code>$name</code> 展开成了空串——回头一看赋值行写的是 <code>nmae</code>，拼错了。</p></li>
+<li>改对变量名再跑一次：
+<pre>sed -i 's/nmae/name/' /tmp/debugdemo.sh
+bash -x /tmp/debugdemo.sh</pre>
+<p class="expect"><b>应看到：</b>出现 <code>+ name=world</code> 和 <code>+ echo 'hello world'</code>，输出变成 <code>hello world</code>。<b>判断：</b>对照前后两次追踪输出，就能亲眼看到变量在哪一步变成了实际值——这就是"一步一步观察"。</p></li>
+        </ol>
+      </div>
+      </div>
+</section>
+
+<!-- 小结 -->
+    <section id="summary">
+      <h2><span class="num">09 / WRAP-UP</span>后置与小结</h2>
+      <div class="sec-rule"></div>
+      <h3>本章刻意不展开的内容</h3>
+      <p><strong>数组</strong>、<strong><code>trap</code> 信号捕获</strong>、<strong>高级重定向与子 Shell</strong>——进阶内容，知道有这回事即可。</p>
+      <h3>这一章你拿到了什么</h3>
+      <p>会写能干活的脚本、会用三剑客分析日志、懂得从第一版就写健壮代码、会让机器按时自动执行。系统操控部分的核心能力，到这里基本齐了。</p>
+      <div class="next">
+        <div class="lbl">NEXT · 下一章</div>
+        <h3><a class="xref" href="第08章_进阶命令行.html">模块 6：进阶命令行与专家实践</a></h3>
+        <p>下一章是从"能用"到"高效"的一跃：<code>awk</code> 进阶、复杂管道组合、<code>rsync</code>（<span class="acro">r</span>emote <span class="acro">sync</span>） 部署，以及最重要的——脱离 GUI，靠 <code>man</code>（<span class="acro">man</span>ual） 和检索独立解决没见过的报错。</p>
+      </div>
+    </section>
+
+  </article>
+</div>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部">↑</button>
+
+
+<script>
+(function(){
+  var bar = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var pos = window.scrollY + 130;
+    var idx = 0;
+    for (var i=0;i<sections.length;i++){
+      if (sections[i] && sections[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+
+
+<script>
+(function(){
+  // 代码块复制按钮：整块复制 + 多行逐行复制
+  function showDone(btn){
+    var label=btn.getAttribute('data-label')||btn.textContent;
+    btn.textContent='已复制'; btn.classList.add('done');
+    setTimeout(function(){btn.textContent=label;btn.classList.remove('done');},1400);
+  }
+  function fallbackCopy(text, cb){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn){
+    var done=function(){ showDone(btn); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});
+    }else{ fallbackCopy(text,done); }
+  }
+  function splitLines(pre){
+    var lines=[[]];
+    function add(node, tags){
+      if(node.nodeType===3){
+        var parts=node.nodeValue.replace(/\r\n/g,'\n').split('\n');
+        for(var i=0;i<parts.length;i++){
+          if(i>0) lines.push([]);
+          var seg=parts[i];
+          if(seg){
+            var n=document.createTextNode(seg);
+            for(var j=tags.length-1;j>=0;j--){
+              var w=tags[j].cloneNode(false); w.appendChild(n); n=w;
+            }
+            lines[lines.length-1].push(n);
+          }
+        }
+      }else if(node.nodeType===1){
+        var next=tags.concat([node]);
+        for(var k=0;k<node.childNodes.length;k++){ add(node.childNodes[k], next); }
+      }
+    }
+    var clones=[], kids=pre.childNodes;
+    for(var q=0;q<kids.length;q++){ clones.push(kids[q].cloneNode(true)); }
+    for(var q2=0;q2<clones.length;q2++){ add(clones[q2], []); }
+    if(lines.length>1 && lines[lines.length-1].length===0 && /\n$/.test(pre.textContent)){ lines.pop(); }
+    return lines;
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var fullText=pre.textContent; // 必须在插入按钮前取
+    var lines=splitLines(pre);
+
+    var total=document.createElement('button');
+    total.className='copy-btn'; total.type='button'; total.textContent='复制全部';
+    total.setAttribute('data-label','复制全部');
+    total.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation(); copyText(fullText,total);
+    });
+
+    pre.textContent='';
+    lines.forEach(function(nodes){
+      var lineText=nodes.map(function(n){return n.textContent;}).join('');
+      var row=document.createElement('span');
+      row.className='code-line';
+      nodes.forEach(function(n){ row.appendChild(n); });
+      if(lines.length>1){
+        var trimmed=lineText.replace(/^\s+/,'');
+        if(trimmed.charAt(0)!=='#' || trimmed.indexOf('#!')===0){
+          var b=document.createElement('button');
+          b.className='line-copy-btn'; b.type='button'; b.textContent='复制本行';
+          b.setAttribute('data-label','复制本行');
+          b.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation(); copyText(lineText,b);
+          });
+          row.appendChild(b);
+        }
+      }
+      pre.appendChild(row);
+    });
+    pre.appendChild(total);
+  });
+})();
+</script>
+
+</body>
+</html>

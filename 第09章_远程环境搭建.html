@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第九章 · 远程开发环境搭建 —— Linux命令行与远程开发教程</title>
+<style>
+
+
+  :root{
+    --paper:#FBFAF7;
+    --paper-2:#F4F1EA;
+    --card:#FFFFFF;
+    --ink:#1F2933;
+    --ink-soft:#4A5863;
+    --ink-faint:#7A8791;
+    --line:#E6E1D6;
+    --brand:#1D6B8A;
+    --brand-soft:#E7F1F5;
+    --brand-deep:#134A60;
+    --accent:#B4552A;
+    --accent-soft:#FBEDE5;
+    --green:#2E7D5B;
+    --green-soft:#E8F3EC;
+    --code-bg:#14252F;
+    --code-ink:#D7E6EA;
+    --code-key:#7FD1C1;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.9;-webkit-font-smoothing:antialiased}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .08s linear}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;position:relative}
+  .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand-deep);letter-spacing:.3px}
+  .brandmark .logo{width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700}
+  .brandmark small{font-weight:400;color:var(--ink-faint);font-size:12px;letter-spacing:0}
+  .chapter-chip{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--brand-deep);border:1px solid var(--line);padding:7px 18px;border-radius:99px;background:var(--card);white-space:nowrap}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:234px minmax(0,1fr);gap:56px}
+  @media(max-width:940px){.wrap{grid-template-columns:1fr;gap:0}}
+  .toc{position:sticky;top:74px;align-self:start;padding:34px 0 40px;max-height:calc(100vh - 90px);overflow:auto}
+  @media(max-width:940px){.toc{display:none}}
+  .toc h4{font-size:11.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin:0 0 14px;padding-left:12px}
+  .toc a{display:block;padding:6px 12px;color:var(--ink-soft);text-decoration:none;font-size:13.5px;border-left:2px solid var(--line);line-height:1.5;transition:.18s}
+  .toc a:hover{color:var(--brand);background:var(--brand-soft);border-left-color:var(--brand)}
+  .toc a.active{color:var(--brand-deep);font-weight:700;border-left-color:var(--accent);background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .toc .toc-num{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-right:7px}
+  article{padding:46px 0 100px;min-width:0}
+  .hero{padding:26px 0 40px;border-bottom:1px solid var(--line);margin-bottom:46px}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-family:var(--serif);font-size:clamp(34px,5.5vw,52px);line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:1px}
+  .hero h1 .en{display:block;font-family:var(--sans);font-size:16px;letter-spacing:4px;color:var(--ink-faint);font-weight:400;margin-top:14px;text-transform:none}
+  .hero .lead{font-size:19px;color:var(--ink-soft);max-width:660px;margin-top:26px;line-height:1.85}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero .meta span{font-size:12.5px;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);padding:5px 12px;border-radius:99px}
+  section{scroll-margin-top:88px;margin-bottom:58px}
+  h2{font-family:var(--serif);font-size:29px;line-height:1.4;margin:0 0 6px;font-weight:700}
+  h2 .num{font-family:var(--mono);font-size:15px;color:var(--accent);display:block;margin-bottom:8px;letter-spacing:2px}
+  h3{font-size:19px;margin:32px 0 10px;color:var(--brand-deep)}
+  p{margin:14px 0}
+  .sec-rule{width:52px;height:3px;background:var(--brand);border-radius:2px;margin:14px 0 26px}
+  .en{font-family:var(--mono);font-size:.86em;color:var(--ink-faint);font-weight:400}
+  strong{color:var(--brand-deep)}
+  .term{border-bottom:1px dashed var(--brand);cursor:help}
+  code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);color:var(--accent);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+  .callout{border-radius:12px;padding:18px 22px 18px 58px;margin:24px 0;position:relative;background:var(--brand-soft);border:1px solid #D3E6ED}
+  .callout:before{content:attr(data-ico);position:absolute;left:20px;top:17px;font-size:20px}
+  .callout .lbl{font-weight:700;color:var(--brand-deep);font-size:13px;letter-spacing:1px;display:block;margin-bottom:2px}
+  .callout p{margin:4px 0}
+.fullname-list{list-style:none;padding:0;margin:6px 0 2px}
+.fullname-list li{padding:3px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}
+.fullname-list li:last-child{border-bottom:none}
+.fn-note{margin:6px 0 0!important;color:var(--ink-faint);font-size:12.5px}
+  .callout.warn{background:var(--accent-soft);border-color:#F0D6C6}
+  .callout.warn .lbl{color:var(--accent)}
+  .callout.good{background:var(--green-soft);border-color:#CFE6D7}
+  .callout.good .lbl{color:var(--green)}
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0;box-shadow:var(--shadow)}
+  .figure figcaption{text-align:center;font-size:13px;color:var(--ink-faint);margin-top:16px;letter-spacing:.3px}
+  .figure svg{display:block;width:100%;height:auto}
+  .figure.shot{padding:18px}
+  .figure.shot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+  .figure.shot figcaption{margin-top:12px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:24px 0}
+  .steps li{position:relative;padding:14px 20px 14px 60px;border-bottom:1px solid var(--line);counter-increment:s}
+  .steps li:last-child{border-bottom:none}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:13px;width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-family:var(--mono);font-weight:700;font-size:14px;display:grid;place-items:center}
+  .steps li b{display:block;color:var(--ink);margin-bottom:2px}
+  .steps li span{font-size:14.5px;color:var(--ink-soft)}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
+  @media(max-width:620px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+  .card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+  .card h4{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .card p{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.75}
+  .card.a .ic{background:var(--brand-soft);color:var(--brand)}
+  .card.b .ic{background:var(--accent-soft);color:var(--accent)}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);color:var(--brand-deep);font-size:12.5px;letter-spacing:.5px}
+  tbody tr:hover{background:#FCFBF7}
+  .keycap{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--brand-deep)}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 22px;overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7;margin:20px 0}
+  pre .c{color:#7C98A3}
+  pre .k{color:var(--code-key)}
+  pre .s{color:#F0B27A}
+  .task{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:16px 20px;margin:14px 0;box-shadow:var(--shadow)}
+  .task .t{font-weight:700;color:var(--green);font-size:13px;letter-spacing:.5px}
+  .task p{margin:6px 0 0;font-size:14.5px;color:var(--ink-soft)}
+  .next{background:linear-gradient(135deg,var(--brand-deep),#1D6B8A);color:#fff;border-radius:18px;padding:30px 34px;margin-top:20px;box-shadow:var(--shadow)}
+  .next .lbl{font-family:var(--mono);font-size:12px;letter-spacing:2px;opacity:.8}
+  .next h3{margin:8px 0 8px;color:#fff;font-size:22px;font-family:var(--serif)}
+  .next p{opacity:.92;margin:0;font-size:14.5px}
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:0 28px 60px}
+  .fab{display:none;position:fixed;right:20px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+  @media(max-width:940px){.fab{display:block}}
+
+  /* 频率标记 */
+  .freq{display:inline-block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.5px;
+    padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:10px;white-space:nowrap}
+  .freq.low{background:var(--paper-2);color:var(--ink-faint);border:1px solid var(--line)}
+
+
+  .acro{color:var(--accent);font-weight:700}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.65)}
+
+/* 章末练习 */
+.drills-intro{color:var(--ink-soft);font-size:14px;margin:6px 0 18px}
+.drill{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;margin:12px 0}
+.drill .q{font-weight:700;color:var(--brand-deep);margin:0 0 8px;line-height:1.6}
+.drill .why{font-size:13px;color:var(--accent);margin:6px 0 0}
+.drill .why b{color:var(--accent)}
+.drill .key{font-size:13px;color:var(--ink-soft);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line)}
+.drill .key b{color:var(--brand-deep)}
+
+/* 动手做：分步操作引导 */
+.drill .howto{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.drill .howto-title{font-weight:700;color:var(--brand-deep);font-size:13px;margin:0 0 8px}
+.drill .howto ol{margin:0;padding-left:22px}
+.drill .howto li{margin:8px 0;font-size:13px;line-height:1.65;color:var(--ink)}
+.drill .howto pre{margin:6px 0 8px;font-size:12.5px;padding:12px 14px;line-height:1.6}
+.drill .howto .expect{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--green)}
+.drill .howto .expect b{color:var(--green)}
+
+/* 代码块复制按钮：整块复制 + 多行逐行复制 */
+.copy-btn,.line-copy-btn{position:absolute;z-index:3;background:rgba(255,255,255,.10);color:var(--code-ink);border:1px solid rgba(215,230,234,.30);border-radius:6px;padding:3px 10px;font-family:var(--sans);font-size:11px;line-height:1.4;cursor:pointer;transition:opacity .15s,background .15s,color .15s}
+.copy-btn{top:8px;right:10px;opacity:.72}
+.copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.copy-btn.done,.line-copy-btn.done{color:#7FD1C1;border-color:#7FD1C1;opacity:1}
+.line-copy-btn{top:2px;right:58px;padding:2px 7px;font-size:10.5px;opacity:.35}
+pre:hover .line-copy-btn{opacity:.75}
+.line-copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.code-line{display:block;position:relative;padding-right:118px;min-height:1.6em}
+@media print{.copy-btn,.line-copy-btn{display:none}}
+pre{position:relative}
+
+/* 上一章导航 */
+.prev-nav{display:inline-block;font-size:12.5px;color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);padding-bottom:2px;margin-bottom:14px}
+.prev-nav:hover{color:var(--accent);border-bottom-style:solid}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark"><span class="logo">&gt;_</span> Linux命令行与远程开发 <small>教程</small></div>
+    <div class="chapter-chip">第九章 远程环境搭建</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <nav class="toc" aria-label="章节目录">
+    <h4>本章目录</h4>
+    <a href="#preface"><span class="toc-num">00</span>卷首语</a>
+    <a href="#ssh"><span class="toc-num">01</span>Remote-SSH 连接</a>
+    <a href="#python"><span class="toc-num">02</span>远端 Python 与 venv（核心）</a>
+    <a href="#interpreter"><span class="toc-num">03</span>选对解释器</a>
+    <a href="#ext"><span class="toc-num">04</span>扩展装到远端（常见坑）</a>
+    <a href="#practice"><span class="toc-num">05</span>实操任务</a>
+    <a href="#verify"><span class="toc-num">06</span>验收与故障注入</a>
+    <a href="#summary"><span class="toc-num">07</span>后置与小结</a>
+      <a href="#drills"><span class="toc-num">EX</span>章末练习</a>
+  </nav>
+
+  <article>
+
+    <header class="hero">
+      <a class="prev-nav" href="第08章_进阶命令行.html">← 上一章：进阶命令行与专家实践</a>
+      <div class="kicker">Chapter 09 · Remote Dev Environment</div>
+      <h1>远程开发环境搭建<span class="en">Remote Development Setup</span></h1>
+      <p class="lead">欢迎来到第二大部分。前面八章我们把 openEuler 这台主机打理得井井有条，现在要在它上面做真正的开发。这一章用 VS Code 通过 SSH 连上远端，配好 Python 和虚拟环境——把"本地界面"和"远端运行"的分工彻底理清。</p>
+      <div class="meta">
+        <span>第二大部分 · Python 编程</span>
+        <span>模块 7 · 环境搭建</span>
+        <span>核心：Remote-SSH / venv / 解释器</span>
+        <span>约 30 分钟读完</span>
+      </div>
+    </header>
+
+    <!-- 卷首语 -->
+    <section id="preface">
+      <h2><span class="num">00 / PREFACE</span>卷首语：本地是遥控器，远端才是主机</h2>
+      <div class="sec-rule"></div>
+      <p>这是最需要先建立正确心智模型的一章。VS Code 远程开发的本质：<strong>界面跑在你的 Windows，代码和解释器跑在 openEuler</strong>。你在本地敲的每一次保存、每一次运行，都是在遥控远端那台机器。</p>
+      <p>把这句话记牢，后面绝大多数"玄学问题"都能解释——扩展没生效，是因为它装在了本地；找不到模块，是因为解释器指错了环境；断点打不上，是因为远端没装调试依赖。</p>
+      <figure class="figure">
+        <svg viewBox="0 0 680 230" role="img" aria-label="本地界面与远端运行的分工图">
+          <g font-family="sans-serif">
+            <rect x="24" y="40" width="250" height="150" rx="14" fill="#F4F1EA" stroke="#E6E1D6" stroke-width="1.5"/>
+            <text x="149" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#4A5863">本地 Windows</text>
+            <text x="149" y="94" text-anchor="middle" font-size="12" fill="#134A60">VS Code 界面</text>
+            <text x="149" y="116" text-anchor="middle" font-size="10.5" fill="#7A8791">编辑、界面、操作</text>
+            <text x="149" y="146" text-anchor="middle" font-size="11" fill="#B4552A">只是"遥控器"</text>
+            <line x1="280" y1="115" x2="400" y2="115" stroke="#1D6B8A" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar4)"/>
+            <text x="340" y="102" text-anchor="middle" font-size="10" fill="#1D6B8A" font-family="monospace">SSH</text>
+            <rect x="406" y="40" width="250" height="150" rx="14" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.5"/>
+            <text x="531" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#134A60">远端 openEuler</text>
+            <text x="531" y="94" text-anchor="middle" font-size="12" fill="#134A60">代码 · 解释器 · venv</text>
+            <text x="531" y="116" text-anchor="middle" font-size="10.5" fill="#7A8791">扩展 · 调试 · 运行</text>
+            <text x="531" y="146" text-anchor="middle" font-size="11" fill="#2E7D5B">真正干活的地方</text>
+            <defs>
+              <marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#1D6B8A"/>
+              </marker>
+            </defs>
+            <text x="340" y="216" text-anchor="middle" font-size="11" fill="#7A8791">界面在本地，运行在远端——分清这一点，问题就好定位了</text>
+          </g>
+        </svg>
+        <figcaption>图 1 · VS Code 远程开发：本地是遥控器，远端才是真正运行的主机</figcaption>
+      </figure>
+    </section>
+
+      <div class="callout" data-ico="🔤">
+        <span class="lbl">本章命令全称（详见配套<a class="xref" href="命令全称速查表.html">《命令全称速查表》</a>）</span>
+        <ul class="fullname-list">
+<li>dnf（<span class="acro">d</span>a<span class="acro">n</span>di<span class="acro">f</span>ied yum）··软件包管理</li>
+<li>ls（<span class="acro">l</span>i<span class="acro">s</span>t）··列出目录内容</li>
+<li>mv（<span class="acro">m</span>o<span class="acro">v</span>e）··移动或改名</li>
+<li>pip（<span class="acro">pip</span> installs packages）··Python 包安装管理</li>
+<li>python3（<span class="acro">python</span> 3）··Python 3 解释器</li>
+<li>source··加载配置文件</li>
+        </ul>
+        <p class="fn-note">括号里是英文全称，彩色字母提示缩写来源；简称已能说明含义的不再重复给出。命令输入一律小写。</p>
+      </div>
+
+    <!-- Remote SSH -->
+    <section id="ssh">
+      <h2><span class="num">01 / REMOTE-SSH</span>用 Remote-SSH 连上远端</h2>
+      <div class="sec-rule"></div>
+      <p>第一步和<a class="xref" href="第02章_SSH与FinalShell.html">第二章</a>的 SSH 是一回事，只是换成了 VS Code 来发起连接：</p>
+      <ol class="steps">
+        <li><b>装扩展</b><span>在本地 VS Code 安装 <code>Remote-SSH</code> 扩展。</span></li>
+        <li><b>发起连接</b><span>用 <code>用户名@IP</code> 的形式（如 <code>lg@192.168.52.200</code>）连接；或在 SSH 配置里起个别名，以后点一下就连。</span></li>
+        <li><b>打开远端目录</b><span>连上后，打开远端的项目文件夹——此后编辑器里看到的文件，都是服务器上的。</span></li>
+      </ol>
+      <p>你其实已经有优势了：<a class="xref" href="第02章_SSH与FinalShell.html">第二章</a>配好的免密登录，VS Code 会直接复用。如果<a class="xref" href="第02章_SSH与FinalShell.html">第二章</a>的 <code>~/.ssh/config</code> 里配了别名 <code>oe</code>，这里也能直接用。</p>
+      <div class="callout" data-ico="🔑">
+        <span class="lbl">连接失败的判断</span>
+        <p>和<a class="xref" href="第02章_SSH与FinalShell.html">第二章</a>一样：先确认 SSH 本身通不通（可以用 FinalShell 试连一次）。VS Code 连不上，多半不是 VS Code 的问题，而是网络、密钥或远端 SSH 服务的问题。</p>
+      </div>
+    </section>
+
+    <!-- Python venv -->
+    <section id="python">
+      <h2><span class="num">02 / PYTHON</span>远端 Python 与 venv</h2>
+      <div class="sec-rule"></div>
+      <p>连上之后，先确认远端环境。这三步是远程 Python 开发的标准开局：</p>
+<pre><span class="c"># ① 确认 Python 版本（--version 打印版本号）</span>
+python3 --version
+
+<span class="c"># ② 建虚拟环境（python3 -m=module 运行模块；在项目目录下）</span>
+python3 -m venv .venv
+
+<span class="c"># ③ 激活并装依赖</span>
+<span class="k">source</span> .venv/bin/activate
+pip install requests          <span class="c"> # 装在 venv 里，不污染系统 Python</span></pre>
+      <div class="callout" data-ico="🧱">
+        <span class="lbl">为什么一定要用 venv</span>
+        <p>venv<span class="en">（Virtual Environment，虚拟环境）</span>给每个项目一份独立的依赖空间。项目 A 要 requests 1.x、项目 B 要 2.x，各装各的互不打架。这也正是<a class="xref" href="第03章_命令行工具与工作环境.html">第三章</a>讲的"系统软件 vs Python 包"边界的落地：<code>dnf</code>（<span class="acro">d</span>a<span class="acro">n</span>di<span class="acro">f</span>ied yum） 管系统软件，<code>pip</code>（<span class="acro">pip</span> installs packages） 在 venv 里管 Python 包。</p>
+      </div>
+      <p>关于 pip 源：如果下载慢，可以配一个国内镜像源（在 <code>~/.pip/pip.conf</code> 里设置 index-url）。这不是必须的，遇到慢再配。</p>
+    </section>
+
+    <!-- 解释器 -->
+    <section id="interpreter">
+      <h2><span class="num">03 / INTERPRETER</span>选对解释器：最容易错的一步</h2>
+      <div class="sec-rule"></div>
+      <p>环境备好了，最关键的一步是<strong>让 VS Code 用上远端的 venv 解释器</strong>。这是最常见的出错点。</p>
+      <ol class="steps">
+        <li><b>打开 Python 文件</b><span>在远端项目里打开一个 <code>.py</code> 文件。</span></li>
+        <li><b>选择解释器</b><span>用命令面板（<code>Ctrl+Shift+P</code>）执行 <code>Python: Select Interpreter</code>，选中项目里 <code>.venv/bin/python</code> 那个。</span></li>
+        <li><b>验证指向正确</b><span>确认状态栏显示的解释器路径指向远端 venv，而不是系统 Python 或本地路径。</span></li>
+        <li><b>跑一个脚本</b><span>运行脚本，确认用的是 venv 里装的依赖。</span></li>
+      </ol>
+      <div class="callout warn" data-ico="🎯">
+        <span class="lbl">判断标准</span>
+        <p>规划的正向验收是：解释器指向远端 venv、脚本在远端环境运行成功。养成习惯：每次新开项目，先确认解释器路径，再写代码——别等报错了才回头查。</p>
+      </div>
+    </section>
+
+    <!-- 扩展 -->
+    <section id="ext">
+      <h2><span class="num">04 / EXTENSIONS</span>扩展要装到远端</h2>
+      <div class="sec-rule"></div>
+      <p>这是远程开发最典型的坑：<strong>扩展装在本地，远端不生效</strong>。VS Code 远程开发时，很多扩展（尤其是 Python、调试器）必须装在远端才能真正工作。</p>
+      <p>在扩展面板里，你会看到扩展被分成两类：<code>本地已安装</code> 和 <code>SSH: 远端 已安装</code>。装扩展时留意安装位置——.remote 开发需要的 Python 扩展，要点"在远端安装"。</p>
+      <div class="callout warn" data-ico="🧩">
+        <span class="lbl">症状与解法</span>
+        <p>如果代码补全不工作、调试起不来、提示缺少模块，先看是不是扩展没装到远端。到扩展面板确认 Python 扩展在远端那栏里——没有就装上去。这是规划故障注入"解释器/venv 失效后重新选择"之外，最常见的另一类问题。</p>
+      </div>
+    </section>
+
+    <!-- 实操 -->
+    <section id="practice">
+      <h2><span class="num">05 / PRACTICE</span>动手任务</h2>
+      <div class="sec-rule"></div>
+      <div class="task"><div class="t">任务 1 · 连上并打开项目</div><p>用 Remote-SSH 连上 <code>lg@192.168.52.200</code>，打开（或新建）一个远端项目文件夹。</p></div>
+      <div class="task"><div class="t">任务 2 · 建 venv 装依赖</div><p>在远端建 <code>.venv</code>，激活后装一个依赖（如 <code>requests</code>），确认装在 venv 里。</p></div>
+      <div class="task"><div class="t">任务 3 · 选解释器跑脚本</div><p>在 VS Code 里选中远端 venv 的解释器，写一个简单脚本并运行，确认成功。</p></div>
+    </section>
+
+    <!-- 验收 -->
+    <section id="verify">
+      <h2><span class="num">06 / VERIFY</span>验收与故障注入</h2>
+      <div class="sec-rule"></div>
+      <h3>正向验收</h3>
+      <table>
+        <thead><tr><th style="width:34%">验收项</th><th>通过标准</th></tr></thead>
+        <tbody>
+          <tr><td>连接成功</td><td>VS Code 连上远端，项目正常打开</td></tr>
+          <tr><td>解释器正确</td><td>状态栏解释器指向远端 venv</td></tr>
+          <tr><td>脚本运行</td><td>脚本在远端环境运行成功</td></tr>
+        </tbody>
+      </table>
+      <h3>故障注入：解释器路径改错 / venv 失效</h3>
+<pre><span class="c"># ① 制造故障：把 venv 目录改名，让它失效</span>
+<span class="k">mv</span> .venv .venv_bak
+
+<span class="c"># ② 回 VS Code 运行脚本 → 提示找不到解释器或模块</span>
+
+<span class="c"># ③ 定位：确认解释器路径已失效</span>
+<span class="k">ls</span> .venv/bin/python      <span class="c"> # 不存在了</span>
+
+<span class="c"># ④ 修复：改回目录名，重新选择解释器</span>
+<span class="k">mv</span> .venv_bak .venv
+<span class="c"># 再到 VS Code 里执行 Select Interpreter 重新选一次</span></pre>
+      <div class="callout" data-ico="🔁">
+        <span class="lbl">套用闭环</span>
+        <p>现象（脚本跑不起来）→ 定位（解释器路径失效）→ 验证（venv 目录确实没了）→ 修复（恢复并重新选择）。这类问题以后会很常见，你已经有了固定套路。</p>
+      </div>
+    </section>
+
+        <!-- 章末练习 -->
+    <section id="drills">
+      <h2><span class="num">EX / DRILLS</span>章末练习：想一想，再动手</h2>
+      <div class="sec-rule"></div>
+      <p class="drills-intro">下面 6 道题覆盖本章各节要点，每题都写明<strong>用意</strong>与<strong>准确答案</strong>，并给出手把手的<strong>动手做</strong>步骤——跟着敲、看结果、作判断。先自己想，再看答案。</p>
+      <div class="drill">
+        <p class="q">1. VS Code 远程开发里，为什么强调"扩展要装到远端"？把扩展只装在本地会怎样？</p>
+        <p class="why"><b>用意：</b>抓住 Remote-SSH 的心智模型——界面是遥控器、代码与运行环境在远端，这是本章最容易错的一步。</p>
+        <p class="key"><b>准确答案：</b>扩展（尤其语言服务、linter、调试器）要读写远端代码、调用远端解释器，装在本地就看不到远端环境，导致补全/检查/调试失效或不生效。VS Code 会区分本地扩展与远程扩展两组。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>连上远端后打开扩展面板（<code>Ctrl+Shift+X</code>），看一个扩展（如 Python）的按钮：它会区分"Install in Local"和"Install in SSH: 你的主机"。点后者装到远端。
+<pre># 装完在远端终端验证（用 FinalShell 或 VS Code 终端均可）
+ls ~/.vscode-server/extensions/ | head</pre>
+<p class="expect"><b>应看到：</b>远端目录下出现刚装的扩展。<b>判断：</b>界面只是遥控器，代码和运行在远端——语言服务、linter、调试器这些扩展要读写远端代码、调用远端解释器，只装在本地就会补全/检查/调试失效。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">2. select 解释器时选到了系统 python3 而不是 venv 里的，会有什么后果？为什么这是"最容易错的一步"？</p>
+        <p class="why"><b>用意：</b>理解虚拟环境的隔离意义，建立"解释器决定依赖来自哪里"的因果链。</p>
+        <p class="key"><b>准确答案：</b>venv 的作用是给项目隔离依赖；选错解释器，代码就会用系统环境里的包，出现"明明装了却 ModuleNotFoundError"或版本不对的诡异问题。表面代码没错，错在环境，排查方向完全不同。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>在项目里按 <code>Ctrl+Shift+P</code> → 输入 <code>Python: Select Interpreter</code>，确认选的是 <code>./venv/bin/python</code> 而不是 <code>/usr/bin/python3</code>。在"终端"面板验证当前解释器：
+<pre>which python                                  # 看当前 python 命令指向哪个程序
+python -c "import sys; print(sys.executable)" # 打印解释器真实路径，确认是 venv 里的那个</pre>
+<p class="expect"><b>应看到：</b>路径指向项目里的 <code>.venv/bin/python</code>。<b>判断：</b>venv 用来隔离依赖；选错解释器，代码就用系统环境的包，出现"明明 pip 装了却 ModuleNotFoundError"或版本不对的怪事。表面代码没错、错在环境——排查方向完全不同，所以这是最容易错的一步。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">3. Remote-SSH 连不上时，教程说"多半不是 VS Code 的问题"。你会按什么顺序排查？</p>
+        <p class="why"><b>用意：</b>把第02章的 SSH 分层判断迁移到 VS Code 场景，检验跨章方法的复用能力。</p>
+        <p class="key"><b>准确答案：</b>先确认网络与 SSH 本身通不通（可用 FinalShell 试连）、密钥/配置别名是否正确、远端 sshd 是否在跑；这些都 OK 再查 VS Code 的 Remote 插件与配置。先排除底层，再看上层工具。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>Remote-SSH 连不上时，先用 FinalShell 连同一个 IP / 用户 / 密钥，把底层排除掉：
+<pre># 在本地直接测 SSH 通不通（换成你的地址）
+ssh -v lg@192.168.52.200 'echo ok'</pre>
+<p class="expect"><b>应看到：</b>若 <code>ssh -v</code> 和 FinalShell 都能连上，说明 SSH 本身没问题，问题在 VS Code 的 Remote 插件或配置（extensions.json、settings、Remote 扩展版本）；若都连不上，回到第 02 章的分层判断（网络→端口→服务→密钥）。<b>判断：</b>先排除底层 SSH，再看上层工具——"多半不是 VS Code 的问题"正是这个意思。</p></li>
+        </ol>
+      </div>
+      </div>
+    
+      <div class="drill">
+        <p class="q">4. Remote-SSH 连接时，VS Code 的"远端"到底是哪台机器？本地和远端的职责怎么分？</p>
+        <p class="why"><b>用意：</b>把"本地是遥控器、远端才是主机"这句核心比喻落成可核对的事实。</p>
+        <p class="key"><b>准确答案：</b>VS Code 界面跑在你的 Windows 本地，但打开终端、运行解释器、装扩展、读写代码都发生在远端 openEuler 上。本地负责显示与操作入口，远端负责真正的计算与文件。理解这一点，才不会把"扩展装在哪""解释器指向谁"搞混。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>在 Remote-SSH 窗口打开终端，确认此刻命令跑在哪：
+<pre>hostname
+whoami
+pwd</pre>
+<p class="expect"><b>应看到：</b>显示的是远程服务器的主机名、用户名和远端路径。<b>判断：</b>这三条证明你操作的是远端，不是本地 Windows。</p></li>
+<li>对照本地与远端的文件系统：
+<pre>ls -d /home/* 2&gt;/dev/null | head -5</pre>
+<p class="expect"><b>应看到：</b>列出远端用户家目录。<b>判断：</b>看到的是远端路径；本地 Windows 的 C:// 在这里不存在。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">5. venv 虚拟环境解决了什么问题？创建、激活、验证三步怎么写？</p>
+        <p class="why"><b>用意：</b>把 Python 环境隔离这一远程开发必备技能走通，避免包版本互相打架。</p>
+        <p class="key"><b>准确答案：</b>venv（virtual environment）为每个项目建一套独立的 Python 环境，项目各自的依赖互不干扰，也不会污染系统 Python。三步：python3 -m venv .venv 创建；source .venv/bin/activate 激活（提示符前出现 (.venv)）；python -m pip list 验证当前环境里的包。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>创建一个虚拟环境并激活：
+<pre>mkdir -p /tmp/venvdemo &amp;&amp; cd /tmp/venvdemo
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip list | head -5</pre>
+<p class="expect"><b>应看到：</b>激活后提示符带 (.venv)，pip 列表只含基础包。<b>判断：</b>环境是项目私有的；退出用 deactivate。</p></li>
+<li>看看解释器路径指向谁：
+<pre>which python</pre>
+<p class="expect"><b>应看到：</b>输出 /tmp/venvdemo/.venv/bin/python 之类的路径。<b>判断：</b>选解释器时就要选这个路径，选成 /usr/bin/python3 会绕过 venv——这正是下一题的关键。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">6. 为什么"选对解释器"是最容易错的一步？选错后具体会出什么现象？</p>
+        <p class="why"><b>用意：</b>把解释器选择这个高频坑讲透，让学员能自己识别并修正。</p>
+        <p class="key"><b>准确答案：</b>VS Code 需要明确知道用哪个 Python 的解释器。选成系统 python3 时，编辑器虽然能打开代码，但运行和调试用的是系统环境——项目装在 venv 里的包会报 ModuleNotFoundError，断点也可能对不上。正确做法是选 venv 里的 python，路径形如 项目/.venv/bin/python。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>故意用系统解释器跑一个只在 venv 里有的包，看看报错：
+<pre>cd /tmp/venvdemo
+/usr/bin/python3 -m pip show requests 2&gt;/dev/null | head -2
+.venv/bin/python -m pip show requests 2&gt;/dev/null | head -2</pre>
+<p class="expect"><b>应看到：</b>系统解释器那条通常无输出（没装），venv 那条若有安装则显示信息。<b>判断：</b>同一台机器、两个解释器、两套包——这就是选错解释器会出 ModuleNotFoundError 的根源。</p></li>
+<li>确认当前终端实际用的是哪个解释器：
+<pre>which python
+python -c "import sys; print(sys.prefix)"</pre>
+<p class="expect"><b>应看到：</b>第一行指向 .venv/bin/python，第二行是虚拟环境根目录。<b>判断：</b>sys.prefix 指向 venv 才说明环境选对了。</p></li>
+        </ol>
+      </div>
+      </div>
+</section>
+
+<!-- 小结 -->
+    <section id="summary">
+      <h2><span class="num">07 / WRAP-UP</span>后置与小结</h2>
+      <div class="sec-rule"></div>
+      <h3>本章刻意不展开的内容</h3>
+      <p><strong>多版本 Python 管理</strong>、<strong>devcontainer 容器化开发</strong>——进阶内容，知道有这回事即可。</p>
+      <h3>这一章你拿到了什么</h3>
+      <p>一个连得上的 VS Code、一套远端的 Python 环境，以及最重要的心智模型：本地是遥控器、远端才是主机。记住它，后续开发的坑都会变得好懂。</p>
+      <div class="next">
+        <div class="lbl">NEXT · 下一章</div>
+        <h3><a class="xref" href="第10章_代码与git.html">模块 8：代码编写与版本管理</a></h3>
+        <p>下一章在远端项目里规范写代码，并用 git 管理版本：<code>init</code>/<code>add</code>/<code>commit</code>/<code>log</code>/<code>clone</code>/<code>pull</code>/<code>push</code>，还有 VS Code 图形化的暂存与提交。</p>
+      </div>
+    </section>
+
+  </article>
+</div>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部">↑</button>
+
+
+<script>
+(function(){
+  var bar = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var pos = window.scrollY + 130;
+    var idx = 0;
+    for (var i=0;i<sections.length;i++){
+      if (sections[i] && sections[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+
+
+<script>
+(function(){
+  // 代码块复制按钮：整块复制 + 多行逐行复制
+  function showDone(btn){
+    var label=btn.getAttribute('data-label')||btn.textContent;
+    btn.textContent='已复制'; btn.classList.add('done');
+    setTimeout(function(){btn.textContent=label;btn.classList.remove('done');},1400);
+  }
+  function fallbackCopy(text, cb){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn){
+    var done=function(){ showDone(btn); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});
+    }else{ fallbackCopy(text,done); }
+  }
+  function splitLines(pre){
+    var lines=[[]];
+    function add(node, tags){
+      if(node.nodeType===3){
+        var parts=node.nodeValue.replace(/\r\n/g,'\n').split('\n');
+        for(var i=0;i<parts.length;i++){
+          if(i>0) lines.push([]);
+          var seg=parts[i];
+          if(seg){
+            var n=document.createTextNode(seg);
+            for(var j=tags.length-1;j>=0;j--){
+              var w=tags[j].cloneNode(false); w.appendChild(n); n=w;
+            }
+            lines[lines.length-1].push(n);
+          }
+        }
+      }else if(node.nodeType===1){
+        var next=tags.concat([node]);
+        for(var k=0;k<node.childNodes.length;k++){ add(node.childNodes[k], next); }
+      }
+    }
+    var clones=[], kids=pre.childNodes;
+    for(var q=0;q<kids.length;q++){ clones.push(kids[q].cloneNode(true)); }
+    for(var q2=0;q2<clones.length;q2++){ add(clones[q2], []); }
+    if(lines.length>1 && lines[lines.length-1].length===0 && /\n$/.test(pre.textContent)){ lines.pop(); }
+    return lines;
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var fullText=pre.textContent; // 必须在插入按钮前取
+    var lines=splitLines(pre);
+
+    var total=document.createElement('button');
+    total.className='copy-btn'; total.type='button'; total.textContent='复制全部';
+    total.setAttribute('data-label','复制全部');
+    total.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation(); copyText(fullText,total);
+    });
+
+    pre.textContent='';
+    lines.forEach(function(nodes){
+      var lineText=nodes.map(function(n){return n.textContent;}).join('');
+      var row=document.createElement('span');
+      row.className='code-line';
+      nodes.forEach(function(n){ row.appendChild(n); });
+      if(lines.length>1){
+        var trimmed=lineText.replace(/^\s+/,'');
+        if(trimmed.charAt(0)!=='#' || trimmed.indexOf('#!')===0){
+          var b=document.createElement('button');
+          b.className='line-copy-btn'; b.type='button'; b.textContent='复制本行';
+          b.setAttribute('data-label','复制本行');
+          b.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation(); copyText(lineText,b);
+          });
+          row.appendChild(b);
+        }
+      }
+      pre.appendChild(row);
+    });
+    pre.appendChild(total);
+  });
+})();
+</script>
+
+</body>
+</html>

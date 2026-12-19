@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一章 · 总论 —— Linux命令行与远程开发教程</title>
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --paper-2:#F4F1EA;
+    --card:#FFFFFF;
+    --ink:#1F2933;
+    --ink-soft:#4A5863;
+    --ink-faint:#7A8791;
+    --line:#E6E1D6;
+    --brand:#1D6B8A;        /* 深青蓝 主色 */
+    --brand-soft:#E7F1F5;
+    --brand-deep:#134A60;
+    --accent:#B4552A;       /* 暖橙 强调 */
+    --accent-soft:#FBEDE5;
+    --green:#2E7D5B;
+    --green-soft:#E8F3EC;
+    --code-bg:#14252F;
+    --code-ink:#D7E6EA;
+    --code-key:#7FD1C1;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:17px;line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* 阅读进度条 */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;
+    background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .08s linear}
+
+  /* 顶部章节条 */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;position:relative}
+  .brandmark{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand-deep);letter-spacing:.3px}
+  .brandmark .logo{width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;
+    display:grid;place-items:center;font-family:var(--mono);font-size:14px;font-weight:700}
+  .brandmark small{font-weight:400;color:var(--ink-faint);font-size:12px;letter-spacing:0}
+  .chapter-chip{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--brand-deep);border:1px solid var(--line);padding:7px 18px;border-radius:99px;background:var(--card);white-space:nowrap}
+
+  /* 布局 */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:234px minmax(0,1fr);gap:56px}
+  @media(max-width:940px){.wrap{grid-template-columns:1fr;gap:0}}
+
+  /* 侧边目录 */
+  .toc{position:sticky;top:74px;align-self:start;padding:34px 0 40px;max-height:calc(100vh - 90px);overflow:auto}
+  @media(max-width:940px){.toc{display:none}}
+  .toc h4{font-size:11.5px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin:0 0 14px;padding-left:12px}
+  .toc a{display:block;padding:8px 12px;color:var(--ink-soft);text-decoration:none;font-size:14px;
+    border-left:2px solid var(--line);line-height:1.5;transition:.18s}
+  .toc a:hover{color:var(--brand);background:var(--brand-soft);border-left-color:var(--brand)}
+  .toc a.active{color:var(--brand-deep);font-weight:700;border-left-color:var(--accent);background:linear-gradient(90deg,var(--brand-soft),transparent)}
+  .toc .toc-num{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-right:7px}
+
+  /* 正文 */
+  article{padding:46px 0 100px;min-width:0}
+  .hero{padding:26px 0 40px;border-bottom:1px solid var(--line);margin-bottom:46px}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-family:var(--serif);font-size:clamp(38px,6vw,58px);line-height:1.18;margin:0 0 6px;font-weight:700;letter-spacing:1px}
+  .hero h1 .en{display:block;font-family:var(--sans);font-size:16px;letter-spacing:4px;color:var(--ink-faint);font-weight:400;margin-top:14px;text-transform:uppercase}
+  .hero .lead{font-size:19px;color:var(--ink-soft);max-width:640px;margin-top:26px;line-height:1.85}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero .meta span{font-size:12.5px;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);
+    padding:5px 12px;border-radius:99px}
+
+  section{scroll-margin-top:88px;margin-bottom:58px}
+  h2{font-family:var(--serif);font-size:30px;line-height:1.4;margin:0 0 6px;font-weight:700}
+  h2 .num{font-family:var(--mono);font-size:15px;color:var(--accent);display:block;margin-bottom:8px;letter-spacing:2px}
+  h3{font-size:19px;margin:34px 0 10px;color:var(--brand-deep)}
+  p{margin:14px 0}
+  .sec-rule{width:52px;height:3px;background:var(--brand);border-radius:2px;margin:14px 0 26px}
+
+  /* 表述工具 */
+  .en{font-family:var(--mono);font-size:.86em;color:var(--ink-faint);font-weight:400}
+  strong{color:var(--brand-deep)}
+  .term{border-bottom:1px dashed var(--brand);cursor:help}
+  code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);color:var(--accent);
+    padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+  a.inline{color:var(--brand);text-decoration:none;border-bottom:1px solid var(--brand)}
+
+  /* callout */
+  .callout{border-radius:12px;padding:18px 22px 18px 58px;margin:24px 0;position:relative;
+    background:var(--brand-soft);border:1px solid #D3E6ED}
+  .callout:before{content:attr(data-ico);position:absolute;left:20px;top:17px;font-size:20px}
+  .callout .lbl{font-weight:700;color:var(--brand-deep);font-size:13px;letter-spacing:1px;display:block;margin-bottom:2px}
+  .callout p{margin:4px 0}
+  .callout.warn{background:var(--accent-soft);border-color:#F0D6C6}
+  .callout.warn .lbl{color:var(--accent)}
+  .callout.good{background:var(--green-soft);border-color:#CFE6D7}
+  .callout.good .lbl{color:var(--green)}
+
+  /* 卡片网格 */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
+  @media(max-width:620px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+  .card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+  .card h4{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .card p{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.75}
+  .card.system .ic{background:var(--brand-soft);color:var(--brand)}
+  .card.python .ic{background:var(--accent-soft);color:var(--accent)}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:block;margin-top:12px}
+
+  /* 图示容器 */
+  .figure{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:28px 0;box-shadow:var(--shadow)}
+  .figure figcaption{text-align:center;font-size:13px;color:var(--ink-faint);margin-top:16px;letter-spacing:.3px}
+  .figure svg{display:block;width:100%;height:auto}
+
+  /* 原则列表 */
+  .principles{counter-reset:p;list-style:none;padding:0;margin:26px 0}
+  .principles li{position:relative;padding:16px 20px 16px 62px;border-bottom:1px solid var(--line);counter-increment:p}
+  .principles li:last-child{border-bottom:none}
+  .principles li:before{content:counter(p);position:absolute;left:0;top:15px;width:38px;height:38px;border-radius:50%;
+    background:var(--brand-soft);color:var(--brand-deep);font-family:var(--mono);font-weight:700;font-size:15px;display:grid;place-items:center}
+  .principles li b{display:block;color:var(--ink);margin-bottom:2px}
+  .principles li span{font-size:14.5px;color:var(--ink-soft)}
+
+  /* 路径时间线 */
+  .path{list-style:none;padding:0;margin:26px 0}
+  .path li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;padding:0 0 22px;position:relative}
+  .path li:before{content:"";position:absolute;left:38px;top:38px;bottom:-4px;width:2px;background:var(--line)}
+  .path li:last-child:before{display:none}
+  .path .badge{width:78px;text-align:center}
+  .path .badge .m{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;
+    font-family:var(--mono);font-weight:700;font-size:14px;color:#fff;background:var(--brand);position:relative;z-index:1}
+  .path.python .badge .m{background:var(--accent)}
+  .path .body{padding-top:4px}
+  .path .body h4{margin:0 0 3px;font-size:16px}
+  .path .body p{margin:0;font-size:14px;color:var(--ink-soft)}
+  .path .part-label{font-family:var(--mono);font-size:12px;letter-spacing:1px;color:var(--brand);
+    margin:6px 0 18px;font-weight:700}
+  .path.python .part-label{color:var(--accent)}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);color:var(--brand-deep);font-size:12.5px;letter-spacing:.5px}
+  tbody tr:hover{background:#FCFBF7}
+  td .yes{color:var(--green);font-weight:700}
+  td .no{color:var(--accent);font-weight:700}
+
+  /* 代码块 */
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 22px;
+    overflow:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7;margin:20px 0}
+  pre .c{color:#7C98A3}
+  pre .k{color:var(--code-key)}
+  pre .s{color:#F0B27A}
+
+  /* 下一章预告 */
+  .next{background:linear-gradient(135deg,var(--brand-deep),#1D6B8A);color:#fff;border-radius:18px;
+    padding:30px 34px;margin-top:20px;box-shadow:var(--shadow)}
+  .next .lbl{font-family:var(--mono);font-size:12px;letter-spacing:2px;opacity:.8}
+  .next h3{margin:8px 0 8px;color:#fff;font-size:22px;font-family:var(--serif)}
+  .next p{opacity:.92;margin:0;font-size:14.5px}
+  .next .chap-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .next .chap-list span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+    padding:5px 12px;border-radius:99px;font-size:12.5px}
+
+  footer{text-align:center;color:var(--ink-faint);font-size:13px;padding:0 28px 60px}
+
+  /* 移动端返回顶部 */
+  .fab{display:none;position:fixed;right:20px;bottom:22px;width:44px;height:44px;border-radius:50%;
+    background:var(--brand);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+  @media(max-width:940px){.fab{display:block}}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.65)}
+
+/* 章末练习 */
+.drills-intro{color:var(--ink-soft);font-size:14px;margin:6px 0 18px}
+.drill{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;margin:12px 0}
+.drill .q{font-weight:700;color:var(--brand-deep);margin:0 0 8px;line-height:1.6}
+.drill .why{font-size:13px;color:var(--accent);margin:6px 0 0}
+.drill .why b{color:var(--accent)}
+.drill .key{font-size:13px;color:var(--ink-soft);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line)}
+.drill .key b{color:var(--brand-deep)}
+
+/* 动手做：分步操作引导 */
+.drill .howto{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.drill .howto-title{font-weight:700;color:var(--brand-deep);font-size:13px;margin:0 0 8px}
+.drill .howto ol{margin:0;padding-left:22px}
+.drill .howto li{margin:8px 0;font-size:13px;line-height:1.65;color:var(--ink)}
+.drill .howto pre{margin:6px 0 8px;font-size:12.5px;padding:12px 14px;line-height:1.6}
+.drill .howto .expect{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--green)}
+.drill .howto .expect b{color:var(--green)}
+
+/* 代码块复制按钮：整块复制 + 多行逐行复制 */
+.copy-btn,.line-copy-btn{position:absolute;z-index:3;background:rgba(255,255,255,.10);color:var(--code-ink);border:1px solid rgba(215,230,234,.30);border-radius:6px;padding:3px 10px;font-family:var(--sans);font-size:11px;line-height:1.4;cursor:pointer;transition:opacity .15s,background .15s,color .15s}
+.copy-btn{top:8px;right:10px;opacity:.72}
+.copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.copy-btn.done,.line-copy-btn.done{color:#7FD1C1;border-color:#7FD1C1;opacity:1}
+.line-copy-btn{top:2px;right:58px;padding:2px 7px;font-size:10.5px;opacity:.35}
+pre:hover .line-copy-btn{opacity:.75}
+.line-copy-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.code-line{display:block;position:relative;padding-right:118px;min-height:1.6em}
+@media print{.copy-btn,.line-copy-btn{display:none}}
+pre{position:relative}
+
+/* 上一章导航 */
+.prev-nav{display:inline-block;font-size:12.5px;color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);padding-bottom:2px;margin-bottom:14px}
+.prev-nav:hover{color:var(--accent);border-bottom-style:solid}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brandmark"><span class="logo">&gt;_</span> Linux命令行与远程开发 <small>教程</small></div>
+    <div class="chapter-chip">第一章 总论</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 侧边目录 -->
+  <nav class="toc" aria-label="章节目录">
+    <h4>本章目录</h4>
+    <a href="#preface"><span class="toc-num">00</span>卷首语</a>
+    <a href="#goal"><span class="toc-num">01</span>要带你去哪里</a>
+    <a href="#map"><span class="toc-num">02</span>一张地图看全局</a>
+    <a href="#desk"><span class="toc-num">03</span>你的工作台</a>
+    <a href="#principles"><span class="toc-num">04</span>六条贯穿原则</a>
+    <a href="#path"><span class="toc-num">05</span>十模块学习路径</a>
+    <a href="#loop"><span class="toc-num">06</span>排障思维闭环</a>
+    <a href="#howto"><span class="toc-num">07</span>每个模块怎么学</a>
+    <a href="#next"><span class="toc-num">08</span>写在出发之前</a>
+      <a href="#drills"><span class="toc-num">EX</span>章末练习</a>
+  </nav>
+
+  <!-- 正文 -->
+  <article>
+
+    <header class="hero">
+      <a class="prev-nav" href="00_教程首页.html">← 上一章：教程导览（00 章）</a>
+      <div class="kicker">Chapter 01 · General Introduction</div>
+      <h1>总论<span class="en">The Big Picture</span></h1>
+      <p class="lead">在你敲下第一条命令之前，我们先不急着动手。这一章想做的，是把整张地图摊开在你面前——让你知道终点在哪里、路上有什么、以及为什么我们选择这样走。先看懂全局，再迈步，往往比闷头就跑要快得多。</p>
+      <div class="meta">
+        <span>面向对象：零基础起步</span>
+        <span>主角系统：openEuler</span>
+        <span>两大部分 · 十个模块</span>
+        <span>约 15 分钟读完</span>
+      </div>
+    </header>
+
+    <!-- 卷首语 -->
+    <section id="preface">
+      <h2><span class="num">00 / PREFACE</span>卷首语：为什么要先讲"总论"</h2>
+      <div class="sec-rule"></div>
+      <p>想象这样一个场景：你面前是一台远端的 <strong>Linux</strong> 服务器，屏幕上只有一片黑底白字的终端<span class="en">（Terminal）</span>。没有图标，没有按钮，只有一个闪烁的光标在等你。很多人在这一步就退缩了——其实不是命令本身有多难，而是因为<span class="term" title="命令行不像图形界面那样有可见的菜单与路径提示，看不到整体结构，零散的命令难以串成体系">眼前这套体系看不明白：命令行不直观，看不见全貌，也看不出这些命令各自在整件事里处于什么位置</span>。</p>
+      <p>这台服务器，确切地说，是一台 <strong>openEuler 服务器</strong>。<span class="term" title="openEuler：基于 Linux 内核的开源操作系统，由开放原子开源基金会孵化运营，源自华为 EulerOS、2019 年开源；覆盖服务器、云计算、边缘计算、嵌入式场景，支持 x86、ARM、RISC-V、LoongArch 等多种架构，已用于金融、电信、能源、政务、互联网等行业">openEuler</span> 是一个<strong>基于 Linux 内核的开源操作系统</strong>，和 Ubuntu、CentOS 一样都是 Linux 家族里的一个发行版<span class="en">（Distribution）</span>。</p>
+      <p>这里要说清楚：<strong>这套教程只是借 openEuler 这台具体的机器来讲 Linux</strong>。你学到的命令、权限、进程、脚本、远程开发，绝大多数是所有 Linux 发行版共通的，换台机器照样用；只有少数地方带着 openEuler 的特殊性——比如软件怎么装、服务怎么管、安全策略怎么配——遇到这些我们会当场点明。所以放心学：<strong>目标是 Linux 的本事，openEuler 只是落脚点</strong>。</p>
+      <p>先约定一件事：<strong>教程里所有以 <code>/</code> 开头的路径，比如 <code>/tmp</code>、<code>/etc</code>、<code>/home</code>，都是 Linux 服务器上的路径，不是你 Windows 本机的路径</strong>。所以看到 <code>/tmp</code> 不用去本机找这个文件夹——它是 Linux 系统装好就自带的临时目录；你在 Windows 用 Notepad++ 写好的文件，要先上传到服务器才会生效。</p>
+      <p>这套教程想陪你走一条完整的路：从第一次连上服务器，到能从容地排查一个陌生故障、能用脚本把重复劳动自动化、能在远端写好并调试 Python 代码。而这一切的起点，不是记住 <code>ls</code>（<span class="acro">l</span>i<span class="acro">s</span>t） 有几个参数，而是先在脑子里建立起一张清晰的结构图。</p>
+      <div class="callout" data-ico="🧭">
+        <span class="lbl">本章的定位</span>
+        <p>总论不教具体命令，它回答的是三个更根本的问题：<strong>学什么</strong>（目标与范围）、<strong>按什么顺序学</strong>（路径与节奏）、<strong>怎么判断自己学会了</strong>（验收与排障思维）。后面的每一章，都会在这张地图上找到自己的位置。</p>
+      </div>
+    </section>
+
+    <!-- 目标 -->
+    <section id="goal">
+      <h2><span class="num">01 / GOAL</span>这套教程要带你去哪里</h2>
+      <div class="sec-rule"></div>
+      <p>先用一句话说清目标：<strong>循序渐进地建立 Linux 系统掌控力与远程 Python 开发能力</strong>。这句话里藏着两条并行的能力主线，缺一不可。</p>
+
+      <div class="cards">
+        <div class="card system">
+          <div class="ic">⚙️</div>
+          <h4>系统掌控力 <span class="en">System Mastery</span></h4>
+          <p>能连得上、看得懂、改得动、查得清。面对一台服务器，从连接、文件、权限、进程、服务到网络，形成一套"现象 → 定位 → 验证 → 修复"的标准化<span class="term" title="Troubleshooting：定位并解决问题的过程">排障思维</span>。</p>
+          <span class="tag">载体：FinalShell + 终端命令行</span>
+        </div>
+        <div class="card python">
+          <div class="ic">🐍</div>
+          <h4>远程开发能力 <span class="en">Remote Development</span></h4>
+          <p>能在本地 VS Code 里编辑远端代码、管理版本、打断点调试，并在出问题时清楚地知道：这是开发工具的配置问题，还是服务器本身的系统问题。</p>
+          <span class="tag">载体：VS Code + Remote-SSH</span>
+        </div>
+      </div>
+
+      <p>请注意一个词：<strong>掌控力</strong>，而不是" familiarity（熟悉）"或"会背命令"。我们真正想要的，是当屏幕报错时你能不慌——因为你理解报错背后的机制，知道下一步该看哪里。这种笃定感，正是靠后面一个个模块、一次次动手练出来的。</p>
+      <div class="callout good" data-ico="🎯">
+        <span class="lbl">一句话记住目标</span>
+        <p>系统侧形成排障闭环，开发侧打通远程调试；两条线在同一台 openEuler 主机上汇合。</p>
+      </div>
+    </section>
+
+    <!-- 全景地图 -->
+    <section id="map">
+      <h2><span class="num">02 / OVERVIEW</span>一张地图看懂全局</h2>
+      <div class="sec-rule"></div>
+      <p>整份规划分为<strong>两大部分</strong>：第一部分是<b>系统操控</b>，第二部分是<b>Python 编程</b>。它们不是两件互不相干的事——中间有一座桥，叫做 <strong>SSH</strong><span class="en">（Secure Shell，安全远程连接协议）</span>。简单说，它是一套<strong>加密的远程登录方式</strong>：你在本地敲下的每一条命令，都通过这条加密通道送到远端那台 openEuler 上执行，结果再传回你的屏幕——感觉就像坐在它跟前操作，其实人和机器可能隔着几千公里。系统部分先把主机连通、环境就绪，编程部分再顺着这座桥接入远端开发。这座桥具体怎么搭、怎么配免密登录，<a class="xref" href="第02章_SSH与FinalShell.html">第 02 章</a>会专门讲。</p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 680 330" role="img" aria-label="两大部分全景图：系统操控与 Python 编程通过 SSH 连接到 openEuler 主机">
+          <!-- 本地侧 -->
+          <g>
+            <rect x="20" y="40" width="150" height="250" rx="14" fill="#F4F1EA" stroke="#E6E1D6"/>
+            <text x="95" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#7A8791" font-family="sans-serif">你的本地 Windows</text>
+            <rect x="38" y="82" width="114" height="52" rx="9" fill="#FFFFFF" stroke="#1D6B8A" stroke-width="1.5"/>
+            <text x="95" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#134A60" font-family="sans-serif">FinalShell</text>
+            <text x="95" y="123" text-anchor="middle" font-size="10.5" fill="#7A8791" font-family="sans-serif">终端 + 图形监控</text>
+            <rect x="38" y="146" width="114" height="52" rx="9" fill="#FFFFFF" stroke="#B4552A" stroke-width="1.5"/>
+            <text x="95" y="169" text-anchor="middle" font-size="14" font-weight="700" fill="#B4552A" font-family="sans-serif">VS Code</text>
+            <text x="95" y="187" text-anchor="middle" font-size="10.5" fill="#7A8791" font-family="sans-serif">Remote-SSH 编辑</text>
+            <rect x="38" y="212" width="114" height="46" rx="9" fill="#FFFFFF" stroke="#E6E1D6"/>
+            <text x="95" y="234" text-anchor="middle" font-size="12" fill="#4A5863" font-family="sans-serif">键盘 · 屏幕</text>
+            <text x="95" y="249" text-anchor="middle" font-size="10" fill="#7A8791" font-family="sans-serif">发号施令</text>
+          </g>
+
+          <!-- SSH 桥 -->
+          <g>
+            <line x1="172" y1="108" x2="508" y2="108" stroke="#1D6B8A" stroke-width="2.5" stroke-dasharray="7 5"/>
+            <line x1="172" y1="172" x2="508" y2="172" stroke="#B4552A" stroke-width="2.5" stroke-dasharray="7 5"/>
+            <rect x="300" y="128" width="90" height="30" rx="15" fill="#1D6B8A"/>
+            <text x="345" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF" font-family="monospace">SSH 连接</text>
+            <text x="345" y="96" text-anchor="middle" font-size="10" fill="#1D6B8A" font-family="sans-serif">终端通道</text>
+            <text x="345" y="196" text-anchor="middle" font-size="10" fill="#B4552A" font-family="sans-serif">远程开发通道</text>
+          </g>
+
+          <!-- 远端侧 -->
+          <g>
+            <rect x="510" y="40" width="150" height="250" rx="14" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.5"/>
+            <text x="585" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#134A60" font-family="sans-serif">远端 openEuler 主机</text>
+            <rect x="528" y="82" width="114" height="66" rx="9" fill="#FFFFFF" stroke="#1D6B8A" stroke-width="1.5"/>
+            <text x="585" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#134A60" font-family="sans-serif">第一部分</text>
+            <text x="585" y="122" text-anchor="middle" font-size="11" fill="#4A5863" font-family="sans-serif">系统操控</text>
+            <text x="585" y="138" text-anchor="middle" font-size="10" fill="#7A8791" font-family="sans-serif">文件·权限·进程·网络</text>
+            <rect x="528" y="158" width="114" height="66" rx="9" fill="#FFFFFF" stroke="#B4552A" stroke-width="1.5"/>
+            <text x="585" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#B4552A" font-family="sans-serif">第二部分</text>
+            <text x="585" y="198" text-anchor="middle" font-size="11" fill="#4A5863" font-family="sans-serif">Python 编程</text>
+            <text x="585" y="214" text-anchor="middle" font-size="10" fill="#7A8791" font-family="sans-serif">编辑·git·断点调试</text>
+            <rect x="528" y="234" width="114" height="34" rx="9" fill="#FFFFFF" stroke="#E6E1D6"/>
+            <text x="585" y="256" text-anchor="middle" font-size="11" fill="#4A5863" font-family="sans-serif">venv · 解释器 · 服务</text>
+          </g>
+          <text x="340" y="312" text-anchor="middle" font-size="11.5" fill="#7A8791" font-family="sans-serif">两大部分在同一台主机上汇合：系统就绪 → 开发环境 → 远程调试</text>
+        </svg>
+        <figcaption>图 1 · 两大部分全景：本地工具经由 SSH 接入远端 openEuler</figcaption>
+      </figure>
+
+      <p>把这张图记在心里：左边是你在 Windows 上敲击的键盘，右边是真正在运行的 openEuler，中间那条虚线就是 SSH。教程的全部内容，无非是让你把这条通道走得更稳、更熟、更能应对意外。</p>
+    </section>
+
+    <!-- 工作台 -->
+    <section id="desk">
+      <h2><span class="num">03 / TOOLKIT</span>你的工作台长什么样</h2>
+      <div class="sec-rule"></div>
+      <p>工欲善其事，必先利其器。这套规划给你配了三样核心工具，各自有明确的分工，不要混用、也不要省略。</p>
+
+      <h3>① openEuler：远端的主角</h3>
+      <p>这是你要真正掌控的服务器<span class="en">（Server）</span>。整套教程<strong>单点突破 openEuler</strong>，不去做跨发行版的横向对比。原因很实在：Linux 各发行版大同小异，但细节差异足以让初学者混乱。先把一个吃透，将来换成别的发行版，不过是迁移成本很低的"翻译"工作。</p>
+      <div class="callout" data-ico="🌐">
+        <span class="lbl">一个界定：叫 Linux 教程，为什么以 openEuler 为例</span>
+        <p>这套教程的名字是 <strong>Linux命令行与远程开发教程</strong>——它讲的东西，绝大部分是 <strong>Linux 的共同底座</strong>；但我们<strong>以 openEuler 作为具体环境</strong>来落地：所有截图、命令输出、报错提示都来自这台真实的 openEuler 主机，这样你照着敲就能对上，不会因为细节差异卡住。</p>
+        <p><b>哪些是 Linux 通用、换发行版照样用：</b>文件与目录、权限 rwx、属主属组、进程与信号、管道与重定向、<code>grep</code>/<code>sed</code>/<code>awk</code> 三剑客、Shell 脚本、SSH 远程连接、git、断点调试的思路——这些是几乎所有 Linux 发行版共享的东西。</p>
+        <p><b>哪些带着 openEuler 的印记：</b>包管理用 <code>dnf</code>（Ubuntu 系用 <code>apt</code>）、软件源与服务管理的具体配置、firewalld 与 SELinux 的默认状态、内核版本（这里是 6.6），以及截图里的界面细节。将来换到别的发行版，这些地方照着目标系统的做法"翻译"一下即可——通用的那一大部分，一点都不用改。</p>
+      </div>
+
+      <h3>② FinalShell：系统操控的瑞士军刀</h3>
+      <p>它不只是终端<span class="en">（Terminal）</span>，还集成了 SFTP 文件面板、资源监控与图形化进程管理。它从一开始就登场，用意是：前期借它的图形界面把原本看不见的命令行结果变成看得见的画面，建立<strong>直观对照</strong>；等直觉建立起来，再逐步脱离 GUI，练成纯终端的<span class="term" title="Muscle Memory：长期练习形成的自动化操作习惯">肌肉记忆</span><span class="en">（Muscle Memory）</span>。至于权限怎么和文件面板对上、进程怎么和监控曲线对应，那是后面章节的事——这里先记住"借 GUI 建立直觉、再逐步脱离它"这个方向就够了。</p>
+      <p>它还有一个常被忽略的身份：<strong>调试卡住时的救援终端</strong>。当 VS Code 远端断连、你进不去编辑器时，FinalShell 往往是你唯一的入口。</p>
+
+      <h3>③ VS Code + Remote-SSH：远程开发的房间</h3>
+      <p>代码编辑、依赖安装、断点调试<span class="en">（Breakpoint Debugging）</span>都在这里完成。关键点在于：扩展要装到<strong>远端</strong>，解释器要指向<strong>远端的 <span class="term" title="Virtual Environment：隔离的 Python 依赖环境">虚拟环境</span></strong><span class="en">（Virtual Environment / venv）</span>——本地界面只是"遥控器"，真正跑代码的是那台 openEuler。</p>
+
+      <div class="callout warn" data-ico="⚠️">
+        <span class="lbl">一个边界要分清</span>
+        <p>系统级软件（用 <code>dnf</code>（<span class="acro">d</span>a<span class="acro">n</span>di<span class="acro">f</span>ied yum） 装）和 Python 包（用 <code>pip</code>（<span class="acro">pip</span> installs packages） 装在 venv 里）是两回事。混淆二者是新手最常见的混乱来源之一，<a class="xref" href="第02章_SSH与FinalShell.html">模块 1</a> 和<a class="xref" href="第09章_远程环境搭建.html">模块 7</a> 会专门把它讲清楚。</p>
+      </div>
+    </section>
+
+    <!-- 原则 -->
+    <section id="principles">
+      <h2><span class="num">04 / PRINCIPLES</span>贯穿始终的六条原则</h2>
+      <div class="sec-rule"></div>
+      <p>这六条原则像是教程的"性格"，决定了我们学什么、先学什么、以及怎么学。理解它们，你就理解了后面所有安排的用意。</p>
+      <ol class="principles">
+        <li><b>二八法则 <span class="en">80/20 Rule</span></b><span>先学覆盖 80% 场景的 20% 常用命令，冷门知识后置。不要把精力花在一辈子用不上几次的参数上。</span></li>
+        <li><b>单点突破 <span class="en">Single Distribution</span></b><span>只盯 openEuler，不做跨发行版横向对比。深度优先于广度。</span></li>
+        <li><b>脚本从第一版就讲健壮性 <span class="en">Robust by Default</span></b><span><code>set -euo pipefail</code>、参数校验、退出码、<code>shellcheck</code>（<span class="acro">shell</span> <span class="acro">check</span>） 清零——从第一个脚本就立规矩，不让坏习惯有机会生根。</span></li>
+        <li><b>从 GUI 对照走向纯终端 <span class="en">GUI → CLI</span></b><span>前期借 FinalShell 图形界面建立直觉，后期逐步脱离它，把操作练成肌肉记忆。</span></li>
+        <li><b>每个模块双重考核 <span class="en">Verify + Inject</span></b><span>既有<strong>正向验收</strong>，也有<strong>故障注入</strong>——故意制造错误，再独立恢复。会修正常的，才算真会。</span></li>
+        <li><b>两部分靠 SSH 打通 <span class="en">Linked by SSH</span></b><span>系统操控先把主机连通、环境就绪，编程部分再在同一台机器上接入。顺序不能颠倒。</span></li>
+      </ol>
+    </section>
+
+    <!-- 学习路径 -->
+    <section id="path">
+      <h2><span class="num">05 / PATH</span>十模块学习路径：一张渐进的路线图</h2>
+      <div class="sec-rule"></div>
+      <p>整份规划拆成十个模块，前六个属于系统操控，后四个属于 Python 编程。它们像台阶一样层层递进——每一步都踩在前一步打好的地基上。</p>
+
+      <ul class="path">
+        <div class="part-label">PART 01 · 基于 FinalShell 的系统操控</div>
+        <li><div class="badge"><span class="m">01</span></div><div class="body"><h4>环境连接与工具基线</h4><p>SSH 连接、免密登录、FinalShell 界面、Shell 自助查阅、包管理、编辑器入门。<b>先把路铺好。</b></p></div></li>
+        <li><div class="badge"><span class="m">02</span></div><div class="body"><h4>文件系统、磁盘与权限体系</h4><p>导航与查找、磁盘占用、用户与用户组、rwx 权限。<b>把权限链条从属主到访问跑通。</b></p></div></li>
+        <li><div class="badge"><span class="m">03</span></div><div class="body"><h4>进程、监控与会话管理</h4><p>进程查看与终止、前后台切换、会话保活、性能瓶颈、服务排障 SOP。<b>掌控运行状态。</b></p></div></li>
+        <li><div class="badge"><span class="m">04</span></div><div class="body"><h4>网络诊断与文件传输</h4><p>ping / ss / nc / curl、scp / rsync，以及 firewalld 与 SELinux 拦截项。<b>连得通、传得动、查得出。</b></p></div></li>
+        <li><div class="badge"><span class="m">05</span></div><div class="body"><h4>Shell 脚本与定时任务</h4><p>语法、数据流、文本三剑客、健壮性基线、cron 定时。<b>把重复劳动自动化。</b></p></div></li>
+        <li><div class="badge"><span class="m">06</span></div><div class="body"><h4>进阶命令行与专家实践</h4><p>awk 进阶、rsync 部署、纯终端完成整套任务。<b>脱离 GUI，独立解决陌生问题。</b></p></div></li>
+
+        <div class="part-label python">PART 02 · 基于 VS Code 的 Python 编程</div>
+        <li class="python"><div class="badge"><span class="m">07</span></div><div class="body"><h4>远程开发环境搭建</h4><p>Remote-SSH 连接、远端 Python 与 venv、扩展装到远端。<b>把开发房间布置好。</b></p></div></li>
+        <li class="python"><div class="badge"><span class="m">08</span></div><div class="body"><h4>代码编写与版本管理</h4><p>项目结构、编辑技巧、git init/add/commit/log/clone/pull/push。<b>让每一次改动可追溯。</b></p></div></li>
+        <li class="python"><div class="badge"><span class="m">09</span></div><div class="body"><h4>断点调试</h4><p>打断点、F5 启动、单步执行、查看变量与调用堆栈。<b>让程序在眼前慢下来。</b></p></div></li>
+        <li class="python"><div class="badge"><span class="m">10</span></div><div class="body"><h4>问题排查与救援衔接</h4><p>识别常见开发问题，出事时切回 FinalShell 按系统链路排查。<b>把两部分真正缝在一起。</b></p></div></li>
+      </ul>
+
+      <div class="callout" data-ico="🪜">
+        <span class="lbl">为什么是这个顺序</span>
+        <p>先系统、后开发，是一条刻意设计的路径。因为远程开发的很多"玄学问题"（连不上、端口被占、依赖装不上），本质上都是系统问题。你先把系统侧的排障链路跑顺了，开发侧的坑就变成了熟悉的老朋友。</p>
+      </div>
+    </section>
+
+    <!-- 排障闭环 -->
+    <section id="loop">
+      <h2><span class="num">06 / MINDSET</span>核心思维：排障的闭环</h2>
+      <div class="sec-rule"></div>
+      <p>如果这套教程只能留下一样东西，我希望是这张闭环图。它是最朴素、也最可靠的解决问题方式：<strong>现象 → 定位 → 验证 → 修复</strong>。<span class="en">（Observe → Locate → Verify → Fix）</span></p>
+
+      <figure class="figure">
+        <svg viewBox="0 0 680 250" role="img" aria-label="排障闭环：现象、定位、验证、修复四步循环">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#1D6B8A"/>
+            </marker>
+          </defs>
+          <g font-family="sans-serif">
+            <!-- 四步方块 -->
+            <g>
+              <rect x="30" y="70" width="130" height="78" rx="12" fill="#F4F1EA" stroke="#E6E1D6" stroke-width="1.5"/>
+              <text x="95" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#134A60">① 现象</text>
+              <text x="95" y="120" text-anchor="middle" font-size="10.5" fill="#7A8791">看清报错，留存现场</text>
+              <text x="95" y="137" text-anchor="middle" font-size="10.5" fill="#7A8791">Observe</text>
+            </g>
+            <g>
+              <rect x="205" y="70" width="130" height="78" rx="12" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.5"/>
+              <text x="270" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#134A60">② 定位</text>
+              <text x="270" y="120" text-anchor="middle" font-size="10.5" fill="#7A8791">状态→日志→端口→进程</text>
+              <text x="270" y="137" text-anchor="middle" font-size="10.5" fill="#7A8791">Locate</text>
+            </g>
+            <g>
+              <rect x="380" y="70" width="130" height="78" rx="12" fill="#E7F1F5" stroke="#1D6B8A" stroke-width="1.5"/>
+              <text x="445" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#134A60">③ 验证</text>
+              <text x="445" y="120" text-anchor="middle" font-size="10.5" fill="#7A8791">确认根因，别靠猜</text>
+              <text x="445" y="137" text-anchor="middle" font-size="10.5" fill="#7A8791">Verify</text>
+            </g>
+            <g>
+              <rect x="555" y="70" width="100" height="78" rx="12" fill="#E8F3EC" stroke="#2E7D5B" stroke-width="1.5"/>
+              <text x="605" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="#2E7D5B">④ 修复</text>
+              <text x="605" y="120" text-anchor="middle" font-size="10.5" fill="#7A8791">最小改动</text>
+              <text x="605" y="137" text-anchor="middle" font-size="10.5" fill="#7A8791">Fix</text>
+            </g>
+            <!-- 箭头 -->
+            <line x1="162" y1="109" x2="203" y2="109" stroke="#1D6B8A" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="337" y1="109" x2="378" y2="109" stroke="#1D6B8A" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="512" y1="109" x2="553" y2="109" stroke="#2E7D5B" stroke-width="2" marker-end="url(#arrow)"/>
+            <!-- 回环 -->
+            <path d="M605 150 L605 196 Q605 208 593 208 L107 208 Q95 208 95 196 L95 150" fill="none" stroke="#B4552A" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+            <text x="350" y="228" text-anchor="middle" font-size="11" fill="#B4552A">修复后回到现场再确认一次——闭环，而非线性</text>
+          </g>
+        </svg>
+        <figcaption>图 2 · 排障四步闭环：修复之后要回到现象，确认问题真的消失</figcaption>
+      </figure>
+
+      <h3>定位时，按这条链路走</h3>
+      <p>在"定位"这一步，规划给了一条非常好用的标准链路：<strong>服务状态 → 运行日志 → 监听端口 → 对应进程</strong><span class="en">（Status → Logs → Port → Process）</span>。它把模糊的"好像挂了"，变成四个可以逐一检查的具体动作。</p>
+<pre><span class="c"># 一条典型的排障链路（后面各章会逐一展开）</span>
+systemctl status sshd      <span class="c"> # ① 状态：服务到底活着没</span>
+journalctl -u sshd -f      <span class="c"> # ② 日志：它在抱怨什么（-u=unit 服务单元，-f=follow 实时跟随）</span>
+ss -tulnp                  <span class="c"> # ③ 端口：有没有在监听，被谁占了（-t=TCP，-u=UDP，-l=listening 监听，-n=numeric 数字形式，-p=process 进程）</span>
+ps aux | grep sshd         <span class="c"> # ④ 进程：背后是谁在跑（ps a=all 所有用户，u=user 用户格式，x=所有进程）</span></pre>
+      <p>这条链路会在<a class="xref" href="第05章_进程与会话.html">模块 3</a>（服务排障）第一次系统讲，在<a class="xref" href="第12章_问题排查与救援.html">模块 10</a>（救援衔接）再次派上用场。你会在不同场景里反复见到它——这正是它值得记住的原因。</p>
+      <div class="callout warn" data-ico="🧯">
+        <span class="lbl">遇到报错的第一反应</span>
+        <p>先<strong>留存现象</strong>（把报错原文、发生时机记下来），再动手排查。很多人一报错就急着乱试，结果把现场破坏了，反而更难定位。这一步看似普通，却是高手的共同习惯。</p>
+      </div>
+    </section>
+
+    <!-- 怎么学 -->
+    <section id="howto">
+      <h2><span class="num">07 / HOW TO USE</span>每个模块怎么学：教程的使用说明</h2>
+      <div class="sec-rule"></div>
+      <p>后面每一章的结构基本一致。提前熟悉这个"模板"，你读起来会更高效，也知道该把注意力放在哪里。</p>
+
+      <table>
+        <thead>
+          <tr><th style="width:24%">栏目</th><th>它的作用</th><th style="width:22%">你怎么用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>目标</b></td><td>说明这一模块结束后你应具备什么能力。</td><td>先读它，带着目的学。</td></tr>
+          <tr><td><b>学习内容</b></td><td>按主题拆开的具体命令、概念与机制。</td><td>理解"为什么"，而不只记命令。</td></tr>
+          <tr><td><b>实操任务</b></td><td>需要你亲手敲一遍的任务清单。</td><td><span class="yes">必须动手</span>，看懂 ≠ 会做。</td></tr>
+          <tr><td><b>正向验收</b></td><td>做对了应该看到什么结果。</td><td>逐条对照，确认达标。</td></tr>
+          <tr><td><b>故障注入</b></td><td>故意制造一个错误，再独立恢复。</td><td><span class="no">别跳过</span>，这是能力跃迁的关键。</td></tr>
+          <tr><td><b>后置 / 跳过</b></td><td>本阶段刻意不展开的进阶内容。</td><td>知道边界在哪，不必焦虑。</td></tr>
+        </tbody>
+      </table>
+
+      <p>特别说一说<strong>故障注入</strong><span class="en">（Fault Injection）</span>。它看起来有点"自找麻烦"——明明配好了免密登录，偏要把密钥权限改错；明明脚本能跑，偏要传个不存在的路径。但恰恰是这种"先弄坏、再修好"的循环，把知识从"记住"变成了"会用"。真实世界里的问题从来不会按正常步骤出现，而故障注入就是在安全地模拟真实。</p>
+      <div class="callout good" data-ico="✍️">
+        <span class="lbl">给你的学习节奏建议</span>
+        <p>读一遍教程 → 跟着实操 → 对照验收 → 亲手做一次故障注入 → 再回来读一遍相关段落。你会发现第二遍读出来的东西，和第一遍完全不同。</p>
+      </div>
+    </section>
+
+        <!-- 章末练习 -->
+    <section id="drills">
+      <h2><span class="num">EX / DRILLS</span>章末练习：想一想，再动手</h2>
+      <div class="sec-rule"></div>
+      <p class="drills-intro">下面 7 道题覆盖本章各节要点，每题都写明<strong>用意</strong>与<strong>准确答案</strong>，并给出手把手的<strong>动手做</strong>步骤——跟着敲、看结果、作判断。先自己想，再看答案。</p>
+      <div class="drill">
+        <p class="q">1. 这套教程为什么叫"Linux命令行与远程开发教程"，却通篇用 openEuler 举例？换到 Ubuntu 时，哪些内容可以直接照搬、哪些要重新学？</p>
+        <p class="why"><b>用意：</b>检验你是否抓住了全书的基本定位——学的是 Linux 通用能力，openEuler 只是落脚点。能区分"通用"与"发行版特殊"，以后换环境才不会慌。</p>
+        <p class="key"><b>准确答案：</b>命令、权限、进程、管道、脚本、SSH、git、调试这些 Linux 共同底座可直接照搬；包管理（dnf↔apt）、软件源、服务与 SELinux/firewalld 的具体配置属于发行版差异，需要按目标系统重新查。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>先看清脚下这台机器到底是谁：
+<pre>cat /etc/os-release | head -3 # 看系统身份：发行版名字和版本
+uname -r                      # 看内核版本号</pre>
+<p class="expect"><b>应看到：</b>类似 <code>NAME="openEuler"</code> 和一行内核版本号（如 <code>6.6.x</code>）——具体名字和数字以你自己的机器为准，可能是别的发行版、别的内核版本。<b>判断：</b>这里显示的就是系统身份；本教程的环境是 openEuler，但你敲的 <code>cat</code>、<code>uname</code> 在 Ubuntu 等其他发行版上一模一样能用——这就是"具体环境"和"通用命令"的区别。</p></li>
+<li>再找一个"发行版专属"的证据作对照：
+<pre>dnf --version | head -1</pre>
+<p class="expect"><b>应看到：</b>dnf（Dandified YUM）版本信息。<b>判断：</b>dnf 是 openEuler 这类 RHEL 系系统特有的包管理器，换到 Ubuntu 要改用 <code>apt</code>——这类才是"需要重新学"的部分。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">2. 有人说"命令行没有图形界面直观，所以学命令行是开倒车"。结合本章"两大部分全景图"和"排障闭环"，说说你的看法。</p>
+        <p class="why"><b>用意：</b>引导你建立正确的工具观：GUI 与命令行不是对立，而是各有所长；本章强调前期借 GUI 建立直觉、后期靠命令行高效与可脚本化。</p>
+        <p class="key"><b>准确答案：</b>GUI 直观适合建立直觉和入门；命令行高效、可脚本化、可远程、资源占用低，是自动化与排障的主力。教程的策略是"命令行 ↔ 图形界面互证 → 逐步脱离 GUI"，最终写成肌肉记忆。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>用两种界面做同一件事，体会"同一个事实、两种呈现"：先在 FinalShell 左侧监控栏看磁盘使用率，再在终端敲
+<pre>df -h</pre>
+<p class="expect"><b>应看到：</b>两处数字一致。<b>判断：</b>图形界面帮你建立直觉，命令行给出精确数字且能写进脚本。命令行的价值不是"比 GUI 好看"，而是高效、可自动化、可远程——两者互补，不是对立。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">3. 规划里的"二八法则"（先学覆盖 80% 场景的 20% 命令）在你自己的使用场景里意味着什么？举一个你会优先吃透、一个可以先放一放的具体内容。</p>
+        <p class="why"><b>用意：</b>把"先学常用"从口号变成你自己的取舍判断，避免平均用力。这是贯穿全教程的学习策略。</p>
+        <p class="key"><b>准确答案：</b>开放题。关键是能按"自己是否常遇到"来判断，而不是按"听起来重要"。例如日常优先吃透 ls/cd/grep/ssh/chmod、排障链路；vim 进阶键、PATH 细节等用到再查。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>让数据告诉你自己的"常用 20%"——统计你最常用哪些命令：
+<pre>history | awk '{print $2}' | sort | uniq -c | sort -rn | head -20</pre>
+<p class="expect"><b>应看到：</b>一个按次数从高到低排列的命令清单（常见是 <code>ls</code>、<code>cd</code>、<code>vim</code>、<code>git</code> 等）。<b>判断：</b>排在前面的就是你该优先吃透的常用命令；排在后面的冷门命令，用到再查即可。这就是"二八法则"落到你自己身上的样子。</p></li>
+        </ol>
+      </div>
+      </div>
+    
+      <div class="drill">
+        <p class="q">4. 教程首页说它是"系统操控 + 远程开发"两大部分。这两部分各解决什么问题？为什么说前者是后者的地基？</p>
+        <p class="why"><b>用意：</b>建立全书的全局地图，避免只见树木不见森林。知道每个模块解决什么问题，学习时才不会把"连不上"和"代码跑不起来"混为一谈。</p>
+        <p class="key"><b>准确答案：</b>系统操控（第二至八章）解决"如何让一台 Linux 机器听你指挥"：连接、命令行工具、文件系统、进程、网络、脚本；远程开发（第九至十二章）解决"如何在这台机器上写代码、管版本、调试、排障"。地基的说法是因为远程开发的一切问题最终都落在系统层：解释器路径、文件权限、进程与服务、网络端口，不懂系统层就只能束手无策。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>先在终端确认"系统层"的三件基本信息：
+<pre>whoami
+hostname
+uname -r</pre>
+<p class="expect"><b>应看到：</b>依次是用户名、主机名、内核版本号。<b>判断：</b>这就是系统操控层要摸清的"我是谁、我在哪、什么系统"；远程开发的每个问题都建立在这三条之上。</p></li>
+<li>再确认"开发层"的工具是否齐备：
+<pre>python3 --version
+git --version</pre>
+<p class="expect"><b>应看到：</b>分别输出 Python 与 git 版本（数字以实际为准）。<b>判断：</b>这些开发工具也跑在同一台机器上；版本或路径出了问题，属于系统层排障，不是编辑器本身的问题。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">5. 教程开头强调"命令行 ↔ 图形界面互证"，为什么入门阶段要借图形界面，最后又要逐步脱离它？</p>
+        <p class="why"><b>用意：</b>理解工具的取舍逻辑，而不是把"用 GUI"和"用命令行"当成对立。本章的原则之一就是用 GUI 建立直觉、用命令行获得效率。</p>
+        <p class="key"><b>准确答案：</b>图形界面直观、能立刻看到状态（如 FinalShell 的 SFTP 面板、监控曲线），适合建立第一层直觉；命令行高效、可脚本化、可远程、资源占用低，是自动化和排障的主力。策略是先用图形界面把抽象概念"看见"，再逐步过渡到命令行独立操作，最终形成肌肉记忆。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>用图形界面看一次磁盘占用：在 FinalShell 左侧监控栏找到磁盘使用率；再在终端敲：
+<pre>df -h</pre>
+<p class="expect"><b>应看到：</b>列出各分区使用率。<b>判断：</b>两处数字对应同一个事实；图形帮你"看见"，命令行给出精确值并能写进脚本。</p></li>
+<li>再用命令行看一次进程，和 FinalShell 的进程列表对照：
+<pre>ps aux | head -5</pre>
+<p class="expect"><b>应看到：</b>列出前几行进程。<b>判断：</b>同一个系统状态有图形与命令行两种呈现；学会命令行，断网或无 GUI 时依然能排障。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">6. 本章提出"排障闭环"：现象 → 定位 → 验证 → 修复。为什么"验证"这一步不能省？</p>
+        <p class="why"><b>用意：</b>把排障从"凭感觉改"变成有证据的闭环。很多新手改完就以为好了，其实根本没生效或引入了新问题。</p>
+        <p class="key"><b>准确答案：</b>验证用证据确认修复真的生效、且没有引入新问题；跳过它，就可能把"命令执行了"误当成"问题解决了"。例如改了权限没验证，可能因为改错了对象而问题依旧。闭环的完整价值在于每一步都留下可核对的证据。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>制造一个可验证的小故障——写一个文件后故意去掉读权限：
+<pre>echo hello &gt; /tmp/drill_demo.txt
+chmod 000 /tmp/drill_demo.txt
+cat /tmp/drill_demo.txt</pre>
+<p class="expect"><b>应看到：</b>第三步应看到 Permission denied。<b>判断：</b>现象已经记录；若你用 root 登录，root 会绕过权限，请换普通用户练这一步。</p></li>
+<li>修复并验证：
+<pre>chmod 644 /tmp/drill_demo.txt
+cat /tmp/drill_demo.txt</pre>
+<p class="expect"><b>应看到：</b>第二步能读出 hello。<b>判断：</b>没有最后这条 cat，你无法确认修复是否生效——这正是验证不可省的原因。</p></li>
+        </ol>
+      </div>
+      </div>
+      <div class="drill">
+        <p class="q">7. 教程的使用说明里提到三种"下划线"和代码块右上角的复制按钮，它们分别怎么用？</p>
+        <p class="why"><b>用意：</b>让教程的辅助设计真正为你服务，而不是视而不见。这些细节能显著提高查阅与练习效率。</p>
+        <p class="key"><b>准确答案：</b>蓝色虚线的术语可悬停看进一步解释；蓝色虚线的章节名是可点击的相对路径链接，便于跳转；命令全称中的彩色字母提示缩写来源；复制按钮一键把代码复制到终端，避免手敲出错。</p>
+            <div class="howto">
+        <p class="howto-title">动手做（跟着敲，核对结果）：</p>
+        <ol>
+<li>在终端里试一次"复制 → 粘贴 → 执行"的闭环，用本章任一代码块里的命令：
+<pre>echo $HOME
+echo $?</pre>
+<p class="expect"><b>应看到：</b>第一行输出家目录，第二行输出 0（上一条成功）。<b>判断：</b>复制按钮给的是纯命令文本，不含"复制"二字；用它可以避免手敲拼写错误。</p></li>
+        </ol>
+      </div>
+      </div>
+</section>
+
+<!-- 下一章 -->
+    <section id="next">
+      <h2><span class="num">08 / FORWARD</span>写在出发之前</h2>
+      <div class="sec-rule"></div>
+      <p>讲到这里，地图已经完整铺开：两大部分、十个模块、一条排障闭环、一套双重考核。你可能已经注意到，规划最后说得很好——<strong>工具只是辅助，敲下的每一行命令、完成的每一次独立修复，才是真正积累下来的实力。</strong></p>
+      <p>所以别把教程当小说读。把它当一张地图、一本手册，边读边敲。遇到报错先留存现象，再按"状态 → 日志 → 端口 → 进程"逐步定位。慢慢地，那片曾经让你发怵的黑色终端，会变成你最顺手的地方。</p>
+      <p>下一章，我们从<strong><a class="xref" href="第02章_SSH与FinalShell.html">模块 1</a> 的连接部分：SSH 与 FinalShell</strong>开始——把 SSH 连通、免密登录配好，把 FinalShell 的界面摸熟。那是整条路的第一级台阶，也是最容易获得成就感的一级。命令行工具部分则单独放在<a class="xref" href="第03章_命令行工具与工作环境.html">第三章</a>讲。</p>
+
+      <div class="next">
+        <div class="lbl">NEXT · 后续章节路线</div>
+        <h3><a class="xref" href="第02章_SSH与FinalShell.html">第二章起，逐主题展开</a></h3>
+        <p>每章聚焦一个主题，讲透、练透、验收透。原<a class="xref" href="第02章_SSH与FinalShell.html">模块 1</a> 拆为两章，其余模块依次对应。</p>
+        <div class="chap-list">
+          <a class="xref" href="第02章_SSH与FinalShell.html"><span>02 · SSH 与 FinalShell</span></a>
+          <a class="xref" href="第03章_命令行工具与工作环境.html"><span>03 · 命令行工具与工作环境</span></a>
+          <a class="xref" href="第04章_文件系统与权限.html"><span>04 · 文件系统与权限</span></a>
+          <a class="xref" href="第05章_进程与会话.html"><span>05 · 进程与会话</span></a>
+          <a class="xref" href="第06章_网络与传输.html"><span>06 · 网络与传输</span></a>
+          <a class="xref" href="第07章_脚本与定时.html"><span>07 · 脚本与定时</span></a>
+          <a class="xref" href="第08章_进阶命令行.html"><span>08 · 进阶命令行</span></a>
+          <a class="xref" href="第09章_远程环境搭建.html"><span>09 · 远程环境搭建</span></a>
+          <a class="xref" href="第10章_代码与git.html"><span>10 · 代码与 git</span></a>
+          <a class="xref" href="第11章_断点调试.html"><span>11 · 断点调试</span></a>
+          <a class="xref" href="第12章_问题排查与救援.html"><span>12 · 问题排查与救援</span></a>
+        </div>
+      </div>
+    </section>
+
+  </article>
+</div>
+
+<button class="fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部">↑</button>
+
+
+<script>
+(function(){
+  // 阅读进度条
+  var bar = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  // 目录滚动高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var pos = window.scrollY + 130;
+    var idx = 0;
+    for (var i=0;i<sections.length;i++){
+      if (sections[i] && sections[i].offsetTop <= pos) idx = i;
+    }
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+
+
+<script>
+(function(){
+  // 代码块复制按钮：整块复制 + 多行逐行复制
+  function showDone(btn){
+    var label=btn.getAttribute('data-label')||btn.textContent;
+    btn.textContent='已复制'; btn.classList.add('done');
+    setTimeout(function(){btn.textContent=label;btn.classList.remove('done');},1400);
+  }
+  function fallbackCopy(text, cb){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn){
+    var done=function(){ showDone(btn); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});
+    }else{ fallbackCopy(text,done); }
+  }
+  function splitLines(pre){
+    var lines=[[]];
+    function add(node, tags){
+      if(node.nodeType===3){
+        var parts=node.nodeValue.replace(/\r\n/g,'\n').split('\n');
+        for(var i=0;i<parts.length;i++){
+          if(i>0) lines.push([]);
+          var seg=parts[i];
+          if(seg){
+            var n=document.createTextNode(seg);
+            for(var j=tags.length-1;j>=0;j--){
+              var w=tags[j].cloneNode(false); w.appendChild(n); n=w;
+            }
+            lines[lines.length-1].push(n);
+          }
+        }
+      }else if(node.nodeType===1){
+        var next=tags.concat([node]);
+        for(var k=0;k<node.childNodes.length;k++){ add(node.childNodes[k], next); }
+      }
+    }
+    var clones=[], kids=pre.childNodes;
+    for(var q=0;q<kids.length;q++){ clones.push(kids[q].cloneNode(true)); }
+    for(var q2=0;q2<clones.length;q2++){ add(clones[q2], []); }
+    if(lines.length>1 && lines[lines.length-1].length===0 && /\n$/.test(pre.textContent)){ lines.pop(); }
+    return lines;
+  }
+  document.querySelectorAll('pre').forEach(function(pre){
+    var fullText=pre.textContent; // 必须在插入按钮前取
+    var lines=splitLines(pre);
+
+    var total=document.createElement('button');
+    total.className='copy-btn'; total.type='button'; total.textContent='复制全部';
+    total.setAttribute('data-label','复制全部');
+    total.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation(); copyText(fullText,total);
+    });
+
+    pre.textContent='';
+    lines.forEach(function(nodes){
+      var lineText=nodes.map(function(n){return n.textContent;}).join('');
+      var row=document.createElement('span');
+      row.className='code-line';
+      nodes.forEach(function(n){ row.appendChild(n); });
+      if(lines.length>1){
+        var trimmed=lineText.replace(/^\s+/,'');
+        if(trimmed.charAt(0)!=='#' || trimmed.indexOf('#!')===0){
+          var b=document.createElement('button');
+          b.className='line-copy-btn'; b.type='button'; b.textContent='复制本行';
+          b.setAttribute('data-label','复制本行');
+          b.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation(); copyText(lineText,b);
+          });
+          row.appendChild(b);
+        }
+      }
+      pre.appendChild(row);
+    });
+    pre.appendChild(total);
+  });
+})();
+</script>
+
+</body>
+</html>

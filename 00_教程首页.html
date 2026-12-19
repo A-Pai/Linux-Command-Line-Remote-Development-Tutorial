@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux命令行与远程开发教程 · 目录</title>
+<style>
+:root{
+  --paper:#FBFAF7;--paper-2:#F4F1EA;--card:#fff;--ink:#1F2933;--ink-soft:#4A5863;--ink-faint:#7A8791;
+  --line:#E6E1D6;--brand:#1D6B8A;--brand-soft:#E7F1F5;--brand-deep:#134A60;--accent:#B4552A;
+  --serif:"Songti SC","STSong","Noto Serif SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;--mono:Consolas,Menlo,monospace;
+  --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.8}
+.wrap{max-width:1000px;margin:0 auto;padding:56px 28px 90px}
+.hero{border-bottom:1px solid var(--line);padding-bottom:36px;margin-bottom:44px}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);margin-bottom:16px}
+h1{font-family:var(--serif);font-size:clamp(34px,5.5vw,52px);margin:0 0 14px;line-height:1.2}
+h1 .en{display:block;font-family:var(--sans);font-size:15px;letter-spacing:3px;color:var(--ink-faint);font-weight:400;margin-top:12px}
+.lead{font-size:18px;color:var(--ink-soft);max-width:660px}
+.part{margin:42px 0 0}
+.part-title{font-family:var(--mono);font-size:13px;letter-spacing:2px;color:var(--brand);
+  border-left:4px solid var(--brand);padding-left:14px;margin:0 0 18px}
+.part.python .part-title{color:var(--accent);border-left-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+a.chap{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;box-shadow:var(--shadow);transition:.18s;position:relative}
+a.chap:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 10px 30px rgba(28,45,55,.1)}
+a.chap .no{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+a.chap h3{margin:6px 0 4px;font-size:18px;color:var(--ink)}
+a.chap .en{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+a.chap p{margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);line-height:1.65}
+a.chap .arrow{position:absolute;right:20px;top:20px;color:var(--brand);font-size:18px}
+.note{background:var(--brand-soft);border:1px solid #D3E6ED;border-radius:12px;padding:18px 22px;margin-top:46px;font-size:14.5px;color:var(--ink-soft)}
+.note b{color:var(--brand-deep)}
+footer{text-align:center;color:var(--ink-faint);font-size:13px;margin-top:50px}
+.acro{color:var(--accent);font-weight:700}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">00章 · 教程导览 &nbsp;|&nbsp; LINUX · COMMAND LINE &amp; REMOTE DEVELOPMENT</div>
+    <h1>Linux命令行与远程开发教程<span class="en">From Zero to Confident Control</span></h1>
+    <p class="lead">从第一次连上服务器，到能独立排障、写脚本、远程调试 Python——一条完整的学习路径。每章一个主题，重点内容讲透，冷门内容一句带过。单文件 HTML，双击即可离线阅读。</p>
+  </header>
+
+  <div class="part">
+    <div class="part-title">开篇 · 总论</div>
+    <div class="grid">
+      <a class="chap" href="第01章_总论.html"><span class="no">CH 01</span><h3>总论</h3><span class="en">The Big Picture</span><p>目标、两大部分全景、六条原则、十模块路径、排障闭环与教程读法。</p><span class="arrow">→</span></a>
+    </div>
+  </div>
+
+  <div class="part">
+    <div class="part-title">第一大部分 · 基于 FinalShell 的系统操控</div>
+    <div class="grid">
+      <a class="chap" href="第02章_SSH与FinalShell.html"><span class="no">CH 02</span><h3>远程连接与 FinalShell</h3><span class="en">SSH &amp; FinalShell</span><p>密码登录、密钥对免密、分层判断、FinalShell 界面逐区认识（含真实截图）。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第03章_命令行工具与工作环境.html"><span class="no">CH 03</span><h3>命令行工具与工作环境</h3><span class="en">Shell &amp; Toolkit</span><p>自助查阅 man、别名 alias、dnf 包管理、编辑器分工；重点详讲、次要略讲。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第04章_文件系统与权限.html"><span class="no">CH 04</span><h3>文件系统与权限</h3><span class="en">Filesystem &amp; Permissions</span><p>目录导航、cp/mv/rm、df/du/find、用户与组，重点是读懂并改对 rwx 权限。文末含两份附件：软硬链接详解、属主属组详解。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第05章_进程与会话.html"><span class="no">CH 05</span><h3>进程、监控与会话</h3><span class="en">Processes &amp; Sessions</span><p>ps/top/kill、前后台、nohup 保活，核心是"状态→日志→端口→进程"排障链路。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第06章_网络与传输.html"><span class="no">CH 06</span><h3>网络诊断与文件传输</h3><span class="en">Network &amp; Transfer</span><p>ping/ss/nc/curl、scp/rsync，以及 firewalld 与 SELinux 两个拦截项。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第07章_脚本与定时.html"><span class="no">CH 07</span><h3>Shell 脚本与定时任务</h3><span class="en">Scripting &amp; Scheduling</span><p>语法、管道、文本三剑客、set -euo pipefail 健壮性基线、cron 定时。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第08章_进阶命令行.html"><span class="no">CH 08</span><h3>进阶命令行与专家实践</h3><span class="en">Advanced CLI</span><p>awk 进阶、复杂管道、rsync 部署，以及脱离 GUI 独立检索陌生问题的方法。</p><span class="arrow">→</span></a>
+    </div>
+  </div>
+
+  <div class="part python">
+    <div class="part-title">第二大部分 · 基于 VS Code 的 Python 编程</div>
+    <div class="grid">
+      <a class="chap" href="第09章_远程环境搭建.html"><span class="no">CH 09</span><h3>远程开发环境搭建</h3><span class="en">Remote Dev Setup</span><p>Remote-SSH、远端 Python 与 venv、选对解释器、扩展装到远端。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第10章_代码与git.html"><span class="no">CH 10</span><h3>代码编写与版本管理</h3><span class="en">Code &amp; Git</span><p>项目结构、git init/add/commit/log/clone/pull/push、VS Code 图形化操作。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第11章_断点调试.html"><span class="no">CH 11</span><h3>断点调试</h3><span class="en">Debugging</span><p>打断点、F5、单步跳过/进入/继续、查看变量与调用栈、控制台求值。</p><span class="arrow">→</span></a>
+      <a class="chap" href="第12章_问题排查与救援.html"><span class="no">CH 12</span><h3>问题排查与救援衔接</h3><span class="en">Troubleshooting &amp; Rescue</span><p>区分配置问题与系统问题，切回 FinalShell 按链路救援；全教程收官。</p><span class="arrow">→</span></a>
+    </div>
+  </div>
+
+  <a class="chap" href="命令全称速查表.html" style="margin-top:46px;border-color:var(--accent);display:flex;align-items:center;gap:16px">
+    <div style="flex:1">
+      <span class="no">配套工具 · QUICK REFERENCE</span>
+      <h3>命令全称速查表</h3>
+      <p>所有命令的英文全称与记忆要点，按命令名字母顺序（a–z）排列——<code>df</code>=<span class="acro">d</span>isk <span class="acro">f</span>ree、<code>grep</code>=<span class="acro">g</span>lobal <span class="acro">r</span>egular <span class="acro">e</span>xpression <span class="acro">p</span>rint、<code>awk</code>=三位作者姓氏首字母，一表查全。全称一律小写，<b>彩色字母</b>拼起来就是命令名，随手对照记得更牢。</p>
+    </div>
+    <span class="arrow">→</span>
+  </a>
+
+  <div class="note"><b>学习约定：</b>总论之外的每一章都从最常用的内容讲起——常用的讲透（原理、例子、坑、实操、排障），冷门的只提一句。讲得细、给例子、带实操的就是重点，值得你多花时间；标了 <b>了解即可</b> 的扫一眼就行。<br><b>命令与参数全称：</b>所有命令的英文全称见上面的<a class="xref" href="命令全称速查表.html">速查表</a>，各章卷首也列出本章命令（全称一律小写，缩写来源字母用彩色标出）；缩写参数（如 <code>-p</code>、<code>-rf</code>、<code>-tulnp</code>）则在出现处就地标注——例如 <code>mkdir -p</code> 的 <code>-p</code> 即 <b>parents</b>（父目录）。<br><b>文字下划线怎么看：</b>教程里有三种带下划线的文字，各有含义——<span style="border-bottom:1px dashed var(--brand);cursor:help" title="术语提示：把鼠标停在上面，会弹出一句简短解释">蓝色虚线的词</span>是<b>术语提示</b>，把鼠标停在上面就能看到解释，不影响正文往下读；<a class="xref" href="第01章_总论.html">蓝色虚线的链接</a>是<b>相对路径链接</b>，点一下跳到相关章节，方便来回切换；命令全称里的<b>彩色字母</b>（如 <code>df</code>=<span class="acro">d</span>isk <span class="acro">f</span>ree）拼起来就是命令名，帮你记住缩写来源。看到这三种下划线，放心去悬停、去点击。</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命令全称速查表 · Linux命令行与远程开发教程</title>
+<style>
+:root{
+  --paper:#FBFAF7;--paper-2:#F4F1EA;--card:#fff;--ink:#1F2933;--ink-soft:#4A5863;--ink-faint:#7A8791;
+  --line:#E6E1D6;--brand:#1D6B8A;--brand-soft:#E7F1F5;--brand-deep:#134A60;--accent:#B4552A;
+  --accent-soft:#FBEDE5;--mono:Consolas,"SFMono-Regular",Menlo,monospace;
+  --serif:"Songti SC","STSong","Noto Serif SC",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+  --shadow:0 1px 2px rgba(28,45,55,.04),0 8px 28px rgba(28,45,55,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;font-size:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:56px 28px 90px}
+.hero{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:40px}
+.kicker{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--accent);margin-bottom:16px}
+h1{font-family:var(--serif);font-size:clamp(32px,5vw,46px);margin:0 0 12px;line-height:1.2}
+h1 .en{display:block;font-family:var(--sans);font-size:15px;letter-spacing:3px;color:var(--ink-faint);font-weight:400;margin-top:12px}
+.lead{font-size:17px;color:var(--ink-soft);max-width:720px}
+.back{display:inline-block;margin-top:20px;font-size:13.5px;color:var(--brand);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:99px}
+.back:hover{border-color:var(--brand)}
+.hint{background:var(--accent-soft);border:1px solid #F0D6C6;border-left:4px solid var(--accent);border-radius:10px;padding:14px 20px;margin:0 0 26px;font-size:14px;color:var(--ink-soft)}
+.hint b{color:var(--accent)}
+.hint b.cap{color:var(--brand-deep)}
+.idx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:38px;box-shadow:var(--shadow)}
+.idx b{color:var(--brand-deep)}
+.idx a{color:var(--brand);text-decoration:none;font-size:13.5px;display:inline-block;margin:4px 14px 0 0}
+.idx a:hover{text-decoration:underline}
+.grp{margin:0 0 40px;scroll-margin-top:20px}
+.grp h2{font-family:var(--serif);font-size:23px;color:var(--brand-deep);margin:0 0 4px}
+.grp .sub{font-size:13px;color:var(--ink-faint);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--paper-2);color:var(--brand-deep);font-size:12.5px;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FCFBF7}
+td.cmd{font-family:var(--mono);color:var(--accent);font-weight:700;white-space:nowrap}
+td.full{font-family:var(--mono);color:var(--brand-deep)}
+td.note{color:var(--ink-soft);font-size:13.5px}
+td.where{white-space:nowrap;font-size:12.5px}
+td.where a{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);padding-bottom:1px}
+td.where a:hover{color:var(--accent);border-bottom-style:solid}
+.tip{background:var(--accent-soft);border:1px solid #F0D6C6;border-radius:12px;padding:16px 20px;margin-top:34px;font-size:13.5px;color:var(--ink-soft)}
+.tip b{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);padding:1px 5px;border-radius:4px}
+footer{text-align:center;color:var(--ink-faint);font-size:13px;margin-top:50px}
+@media(max-width:640px){.wrap{padding:36px 16px 60px}th,td{padding:8px 9px;font-size:12.5px}}
+.acro{color:var(--accent);font-weight:700}
+
+/* 文中相对路径内链 */
+a.xref{color:var(--brand);text-decoration:none;border-bottom:1px dashed var(--brand);cursor:pointer}
+a.xref:hover{color:var(--accent);border-bottom-style:solid}
+.next a.xref{color:inherit;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">QUICK REFERENCE · COMMAND FULL NAMES</div>
+    <h1>命令全称速查表<span class="en">Command Full Names — 记住它是什么，才记得住它做什么</span></h1>
+    <p class="lead">Linux 命令名大多是英文缩写或短语的简写。把全称补全，记忆就有了"挂钩"——<code>df</code> 是 Disk Free（磁盘空闲），<code>grep</code> 是 Global Regular Expression Print（全局正则打印）。下表覆盖本教程出现的全部命令，按命令名字母顺序（a–z）连续排列，方便按名字直接查。</p>
+    <a class="back" href="00_教程首页.html">← 返回教程首页</a>
+  </header>
+
+  <div class="hint">
+    <b>先说清大小写：</b>表中全称已全部写成小写；<b>彩色字母</b>拼起来就是命令名（缩写来源），比如 <span class="acro">p</span>rint <span class="acro">w</span>orking <span class="acro">d</span>irectory → <code>pwd</code>。Linux 命令区分大小写，输入时一律用小写——敲 <code>ls</code> 有效，敲 <code>LS</code> 会报 command not found。彩色字母只是帮你记忆，不是要你改变输入方式。
+  </div>
+
+  <div class="idx">
+    <b>按首字母跳转：</b>
+    <a href="#L-a">A</a><a href="#L-b">B</a><a href="#L-c">C</a><a href="#L-d">D</a><a href="#L-e">E</a><a href="#L-f">F</a><a href="#L-g">G</a><a href="#L-h">H</a><a href="#L-i">I</a><a href="#L-j">J</a><a href="#L-k">K</a><a href="#L-l">L</a><a href="#L-m">M</a><a href="#L-n">N</a><a href="#L-p">P</a><a href="#L-r">R</a><a href="#L-s">S</a><a href="#L-t">T</a><a href="#L-u">U</a><a href="#L-v">V</a><a href="#L-w">W</a><a href="#L-z">Z</a>
+  </div>
+
+  <div class="grp" id="all">
+    <h2>按命令名字母顺序（a–z）</h2>
+    <p class="sub">共 88 条命令，按命令名从 a 到 z 连续排列；彩色字母拼出来就是命令名。末列可直接跳到该命令讲解最集中的那一节。</p>
+    <table>
+      <thead><tr><th style="width:13%">命令</th><th style="width:30%">英文全称</th><th style="width:34%">记忆要点</th><th style="width:23%">在哪里详查</th></tr></thead>
+      <tr><td class="cmd" id="L-a">alias</td><td class="full"><span class="acro">alias</span></td><td class="note">别名——给命令起短名字</td><td class="where"><a href="第03章_命令行工具与工作环境.html#alias">第3章 别名</a></td></tr>
+      <tr><td class="cmd">awk</td><td class="full"><span class="acro">a</span>ho, <span class="acro">w</span>einberger, <span class="acro">k</span>ernighan<br>（三位作者姓氏首字母）</td><td class="note">切字段、算数的编程语言</td><td class="where"><a href="第07章_脚本与定时.html#trio">第7章 文本三剑客</a></td></tr>
+      <tr><td class="cmd" id="L-b">bash</td><td class="full"><span class="acro">b</span>ourne <span class="acro">a</span>gain <span class="acro">sh</span>ell</td><td class="note">GNU 的 shell，沿用 Bourne shell 之名</td><td class="where"><a href="第07章_脚本与定时.html#syntax">第7章 脚本基础语法</a></td></tr>
+      <tr><td class="cmd" id="L-c">cat</td><td class="full"><span class="acro">c</span>onc<span class="acro">a</span><span class="acro">t</span>enate</td><td class="note">连接并输出——常用来显示文件内容</td><td class="where"><a href="第04章_文件系统与权限.html#viewfile">第4章 查看文件内容</a></td></tr>
+      <tr><td class="cmd">cd</td><td class="full"><span class="acro">c</span>hange <span class="acro">d</span>irectory</td><td class="note">改变目录——"去哪儿"</td><td class="where"><a href="第04章_文件系统与权限.html#navigate">第4章 目录导航</a></td></tr>
+      <tr><td class="cmd">chgrp</td><td class="full"><span class="acro">ch</span>ange <span class="acro">gr</span>ou<span class="acro">p</span></td><td class="note">改变所属组</td><td class="where"><a href="第04章_文件系统与权限.html#perm">第4章 权限核心</a></td></tr>
+      <tr><td class="cmd">chmod</td><td class="full"><span class="acro">ch</span>ange <span class="acro">mo</span><span class="acro">d</span>e</td><td class="note">改变模式，即 rwx 权限</td><td class="where"><a href="第04章_文件系统与权限.html#perm">第4章 权限核心</a></td></tr>
+      <tr><td class="cmd">chown</td><td class="full"><span class="acro">ch</span>ange <span class="acro">own</span>er</td><td class="note">改变属主（也可改属组）</td><td class="where"><a href="第04章_文件系统与权限.html#perm">第4章 权限核心</a></td></tr>
+      <tr><td class="cmd">clear</td><td class="full"><span class="acro">clear</span></td><td class="note">清空屏幕</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd">cp</td><td class="full"><span class="acro">c</span>o<span class="acro">p</span>y</td><td class="note">复制</td><td class="where"><a href="第04章_文件系统与权限.html#ops">第4章 文件操作</a></td></tr>
+      <tr><td class="cmd">crontab</td><td class="full"><span class="acro">cron</span> <span class="acro">tab</span>le</td><td class="note">定时任务表（cron 源自希腊语 chronos 时间）</td><td class="where"><a href="第07章_脚本与定时.html#cron">第7章 定时任务</a></td></tr>
+      <tr><td class="cmd">curl</td><td class="full"><span class="acro">c</span>lient <span class="acro">url</span></td><td class="note">用 URL 传数据（发 HTTP 请求、下载文件）</td><td class="where"><a href="第06章_网络与传输.html#diag">第6章 连通性诊断</a></td></tr>
+      <tr><td class="cmd">cut</td><td class="full"><span class="acro">cut</span></td><td class="note">按分隔符切出字段</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd" id="L-d">date</td><td class="full"><span class="acro">date</span></td><td class="note">显示当前日期和时间</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd">df</td><td class="full"><span class="acro">d</span>isk <span class="acro">f</span>ree</td><td class="note">磁盘空闲空间——按分区看"哪个盘满了"</td><td class="where"><a href="第04章_文件系统与权限.html#disk">第4章 磁盘与查找</a></td></tr>
+      <tr><td class="cmd">dmesg</td><td class="full"><span class="acro">d</span>isplay <span class="acro">m</span><span class="acro">e</span><span class="acro">s</span>sa<span class="acro">g</span>e</td><td class="note">内核环形缓冲消息（硬件/驱动报错）</td><td class="where"><a href="第05章_进程与会话.html#perf">第5章 性能三板斧</a></td></tr>
+      <tr><td class="cmd">dnf</td><td class="full"><span class="acro">d</span>a<span class="acro">n</span>di<span class="acro">f</span>ied yum</td><td class="note">YUM 的下一代包管理器（openEuler 默认）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#pkg">第3章 软件包管理</a></td></tr>
+      <tr><td class="cmd">du</td><td class="full"><span class="acro">d</span>isk <span class="acro">u</span>sage</td><td class="note">磁盘占用——按目录看"谁占的地方"</td><td class="where"><a href="第04章_文件系统与权限.html#disk">第4章 磁盘与查找</a></td></tr>
+      <tr><td class="cmd" id="L-e">echo</td><td class="full"><span class="acro">echo</span></td><td class="note">输出文本或变量值（-n 不换行；配合 &gt; 写文件）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd">env</td><td class="full"><span class="acro">e</span><span class="acro">n</span><span class="acro">v</span>ironment</td><td class="note">列出全部环境变量</td><td class="where"><a href="第03章_命令行工具与工作环境.html#misc">第3章 环境变量与 PATH</a></td></tr>
+      <tr><td class="cmd">exit</td><td class="full"><span class="acro">exit</span></td><td class="note">退出当前 shell</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd" id="L-f">fg / bg</td><td class="full"><span class="acro">f</span>ore<span class="acro">g</span>round / <span class="acro">b</span>ack<span class="acro">g</span>round</td><td class="note">前台 / 后台</td><td class="where"><a href="第05章_进程与会话.html#bgfg">第5章 前后台切换</a></td></tr>
+      <tr><td class="cmd">find</td><td class="full"><span class="acro">find</span></td><td class="note">查找——按名、大小、时间找文件</td><td class="where"><a href="第04章_文件系统与权限.html#disk">第4章 磁盘与查找</a></td></tr>
+      <tr><td class="cmd">firewalld</td><td class="full"><span class="acro">firewall</span> <span class="acro">d</span>aemon</td><td class="note">防火墙守护进程</td><td class="where"><a href="第06章_网络与传输.html#blockers">第6章 两个拦截项</a></td></tr>
+      <tr><td class="cmd">free</td><td class="full"><span class="acro">free</span></td><td class="note">内存空闲情况</td><td class="where"><a href="第05章_进程与会话.html#perf">第5章 性能三板斧</a></td></tr>
+      <tr><td class="cmd" id="L-g">getenforce</td><td class="full"><span class="acro">get</span> <span class="acro">enforce</span></td><td class="note">查询 SELinux 当前模式（enforcing / permissive / disabled）</td><td class="where"><a href="第06章_网络与传输.html#blockers">第6章 两个拦截项</a></td></tr>
+      <tr><td class="cmd">git</td><td class="full"><span class="acro">git</span>（作者自嘲式命名，非缩写）</td><td class="note">版本控制；init=initialize、commit=提交</td><td class="where"><a href="第10章_代码与git.html#localflow">第10章 本地提交流程</a></td></tr>
+      <tr><td class="cmd">grep</td><td class="full"><span class="acro">g</span>lobal <span class="acro">r</span>egular <span class="acro">e</span>xpression <span class="acro">p</span>rint</td><td class="note">全局正则打印——找行</td><td class="where"><a href="第07章_脚本与定时.html#trio">第7章 文本三剑客</a></td></tr>
+      <tr><td class="cmd">groups</td><td class="full"><span class="acro">groups</span></td><td class="note">我所在的组</td><td class="where"><a href="第04章_文件系统与权限.html#user">第4章 用户与用户组</a></td></tr>
+      <tr><td class="cmd">gzip</td><td class="full"><span class="acro">g</span>nu <span class="acro">z</span><span class="acro">i</span><span class="acro">p</span></td><td class="note">压缩单个文件，生成 .gz</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd" id="L-h">head / tail</td><td class="full"><span class="acro">head</span> / <span class="acro">tail</span></td><td class="note">取前几行 / 后几行</td><td class="where"><a href="第04章_文件系统与权限.html#viewfile">第4章 查看文件内容</a></td></tr>
+      <tr><td class="cmd">--help</td><td class="full"><span class="acro">help</span></td><td class="note">命令自带的简明参数摘要</td><td class="where"><a href="第03章_命令行工具与工作环境.html#lookup">第3章 自助查阅</a></td></tr>
+      <tr><td class="cmd">history</td><td class="full"><span class="acro">history</span></td><td class="note">历史命令列表</td><td class="where"><a href="第03章_命令行工具与工作环境.html#history">第3章 命令历史</a></td></tr>
+      <tr><td class="cmd">hostname</td><td class="full"><span class="acro">host</span> <span class="acro">name</span></td><td class="note">显示主机名</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd" id="L-i">id</td><td class="full"><span class="acro">id</span> (identity)</td><td class="note">身份标识：UID、GID 与所属组</td><td class="where"><a href="第04章_文件系统与权限.html#user">第4章 用户与用户组</a></td></tr>
+      <tr><td class="cmd">ip</td><td class="full"><span class="acro">i</span>nternet <span class="acro">p</span>rotocol</td><td class="note">查看网卡、IP 与路由</td><td class="where"><a href="第06章_网络与传输.html#port">第6章 端口与监听</a></td></tr>
+      <tr><td class="cmd" id="L-j">jobs</td><td class="full"><span class="acro">jobs</span></td><td class="note">当前终端的后台任务</td><td class="where"><a href="第05章_进程与会话.html#bgfg">第5章 前后台切换</a></td></tr>
+      <tr><td class="cmd">journalctl</td><td class="full"><span class="acro">journal</span> <span class="acro">c</span>on<span class="acro">t</span>ro<span class="acro">l</span></td><td class="note">systemd 日志（journal）查询</td><td class="where"><a href="第05章_进程与会话.html#service">第5章 服务排障</a></td></tr>
+      <tr><td class="cmd" id="L-k">kill</td><td class="full"><span class="acro">kill</span></td><td class="note">发信号终止进程（-15 TERM / -9 KILL）</td><td class="where"><a href="第05章_进程与会话.html#signal">第5章 终止进程</a></td></tr>
+      <tr><td class="cmd">killall</td><td class="full"><span class="acro">kill</span> <span class="acro">all</span></td><td class="note">按进程名批量发信号（默认 -15 TERM，非 -9）</td><td class="where"><a href="第05章_进程与会话.html#signal">第5章 终止进程</a></td></tr>
+      <tr><td class="cmd" id="L-l">ln</td><td class="full"><span class="acro">l</span>i<span class="acro">n</span>k</td><td class="note">链接（-s = symbolic 符号链接）</td><td class="where"><a href="第04章_文件系统与权限.html#link">第4章 软硬链接</a></td></tr>
+      <tr><td class="cmd">ls</td><td class="full"><span class="acro">l</span>i<span class="acro">s</span>t</td><td class="note">列出目录内容（list 的缩写）</td><td class="where"><a href="第04章_文件系统与权限.html#navigate">第4章 目录导航</a></td></tr>
+      <tr><td class="cmd" id="L-m">man</td><td class="full"><span class="acro">man</span>ual</td><td class="note">手册页——自助查阅的主力</td><td class="where"><a href="第03章_命令行工具与工作环境.html#lookup">第3章 自助查阅</a></td></tr>
+      <tr><td class="cmd">mkdir</td><td class="full"><span class="acro">m</span>a<span class="acro">k</span>e <span class="acro">d</span><span class="acro">i</span><span class="acro">r</span>ectory</td><td class="note">创建目录</td><td class="where"><a href="第04章_文件系统与权限.html#ops">第4章 文件操作</a></td></tr>
+      <tr><td class="cmd">mount</td><td class="full"><span class="acro">mount</span></td><td class="note">挂载——把分区接到目录树上</td><td class="where"><a href="第04章_文件系统与权限.html#fs">第4章 文件系统</a></td></tr>
+      <tr><td class="cmd">mv</td><td class="full"><span class="acro">m</span>o<span class="acro">v</span>e</td><td class="note">移动，也可重命名</td><td class="where"><a href="第04章_文件系统与权限.html#ops">第4章 文件操作</a></td></tr>
+      <tr><td class="cmd" id="L-n">nano</td><td class="full"><span class="acro">nano</span></td><td class="note">小巧的文本编辑器</td><td class="where"><a href="第03章_命令行工具与工作环境.html#editor">第3章 编辑器怎么选</a></td></tr>
+      <tr><td class="cmd">nc</td><td class="full"><span class="acro">n</span>et<span class="acro">c</span>at</td><td class="note">网络连接测试（测端口、收发数据）</td><td class="where"><a href="第06章_网络与传输.html#diag">第6章 连通性诊断</a></td></tr>
+      <tr><td class="cmd">nohup</td><td class="full"><span class="acro">no</span> <span class="acro">h</span>ang<span class="acro">u</span><span class="acro">p</span></td><td class="note">不挂断——断线后继续运行</td><td class="where"><a href="第05章_进程与会话.html#keepalive">第5章 会话保活</a></td></tr>
+      <tr><td class="cmd" id="L-p">ping</td><td class="full"><span class="acro">p</span>acket <span class="acro">i</span><span class="acro">n</span>ternet <span class="acro">g</span>roper<br>（民间通行说法）</td><td class="note">发包探测连通性；本名取自声纳 ping</td><td class="where"><a href="第06章_网络与传输.html#diag">第6章 连通性诊断</a></td></tr>
+      <tr><td class="cmd">pip</td><td class="full"><span class="acro">pip</span> installs packages<br>（递归缩写）</td><td class="note">Python 包管理器</td><td class="where"><a href="第09章_远程环境搭建.html#python">第9章 远端 Python</a></td></tr>
+      <tr><td class="cmd">printf</td><td class="full"><span class="acro">p</span><span class="acro">r</span><span class="acro">i</span><span class="acro">n</span><span class="acro">t</span> <span class="acro">f</span>ormatted</td><td class="note">按格式输出，写脚本排表格用</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd">ps</td><td class="full"><span class="acro">p</span>rocess <span class="acro">s</span>tatus</td><td class="note">进程状态——快照</td><td class="where"><a href="第05章_进程与会话.html#process">第5章 看进程</a></td></tr>
+      <tr><td class="cmd">pwd</td><td class="full"><span class="acro">p</span>rint <span class="acro">w</span>orking <span class="acro">d</span>irectory</td><td class="note">打印当前工作目录——"我在哪"</td><td class="where"><a href="第04章_文件系统与权限.html#navigate">第4章 目录导航</a></td></tr>
+      <tr><td class="cmd">python3</td><td class="full"><span class="acro">python</span> 3</td><td class="note">Python 3 解释器</td><td class="where"><a href="第09章_远程环境搭建.html#python">第9章 远端 Python</a></td></tr>
+      <tr><td class="cmd" id="L-r">rm</td><td class="full"><span class="acro">r</span>e<span class="acro">m</span>ove</td><td class="note">删除（无回收站，慎用）</td><td class="where"><a href="第04章_文件系统与权限.html#ops">第4章 文件操作</a></td></tr>
+      <tr><td class="cmd">rpm</td><td class="full"><span class="acro">rpm</span> package manager<br>（递归缩写）</td><td class="note">底层软件包管理器</td><td class="where"><a href="第03章_命令行工具与工作环境.html#pkg">第3章 软件包管理</a></td></tr>
+      <tr><td class="cmd">rsync</td><td class="full"><span class="acro">r</span>emote <span class="acro">sync</span></td><td class="note">远程同步，只传变化部分</td><td class="where"><a href="第06章_网络与传输.html#transfer">第6章 文件传输</a></td></tr>
+      <tr><td class="cmd" id="L-s">scp</td><td class="full"><span class="acro">s</span>ecure <span class="acro">c</span>o<span class="acro">p</span>y</td><td class="note">加密复制文件（跨网络）</td><td class="where"><a href="第06章_网络与传输.html#transfer">第6章 文件传输</a></td></tr>
+      <tr><td class="cmd">sed</td><td class="full"><span class="acro">s</span>tream <span class="acro">e</span><span class="acro">d</span>itor</td><td class="note">流式文本编辑（替换、删除、筛选）</td><td class="where"><a href="第07章_脚本与定时.html#trio">第7章 文本三剑客</a></td></tr>
+      <tr><td class="cmd">set</td><td class="full"><span class="acro">set</span></td><td class="note">设置 shell 选项（-e/-u/-o 健壮性基线）</td><td class="where"><a href="第07章_脚本与定时.html#robust">第7章 健壮性基线</a></td></tr>
+      <tr><td class="cmd">sftp</td><td class="full"><span class="acro">s</span>sh <span class="acro">f</span>ile <span class="acro">t</span>ransfer <span class="acro">p</span>rotocol</td><td class="note">SSH 文件传输协议（FinalShell 面板用的就是它）</td><td class="where"><a href="第06章_网络与传输.html#transfer">第6章 文件传输</a></td></tr>
+      <tr><td class="cmd">shellcheck</td><td class="full"><span class="acro">shell</span> <span class="acro">check</span></td><td class="note">Shell 脚本静态检查</td><td class="where"><a href="第07章_脚本与定时.html#robust">第7章 健壮性基线</a></td></tr>
+      <tr><td class="cmd">sleep</td><td class="full"><span class="acro">sleep</span></td><td class="note">睡眠——等待指定秒数</td><td class="where"><a href="第05章_进程与会话.html#bgfg">第5章 前后台切换</a></td></tr>
+      <tr><td class="cmd">sort</td><td class="full"><span class="acro">sort</span></td><td class="note">排序（-n 按数字、-u 去重）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd">source</td><td class="full"><span class="acro">source</span></td><td class="note">"来源"——读取并执行配置文件</td><td class="where"><a href="第03章_命令行工具与工作环境.html#alias">第3章 别名</a></td></tr>
+      <tr><td class="cmd">ss</td><td class="full"><span class="acro">s</span>ocket <span class="acro">s</span>tatistics</td><td class="note">查看端口、连接与进程</td><td class="where"><a href="第06章_网络与传输.html#port">第6章 端口与监听</a></td></tr>
+      <tr><td class="cmd">ssh</td><td class="full"><span class="acro">s</span>ecure <span class="acro">sh</span>ell</td><td class="note">安全外壳——加密远程登录</td><td class="where"><a href="第02章_SSH与FinalShell.html#ssh">第2章 SSH 连接起步</a></td></tr>
+      <tr><td class="cmd">ssh-copy-id</td><td class="full"><span class="acro">ssh</span> <span class="acro">copy</span> <span class="acro">id</span></td><td class="note">把公钥复制到远端实现免密</td><td class="where"><a href="第02章_SSH与FinalShell.html#keys">第2章 免密登录</a></td></tr>
+      <tr><td class="cmd">ssh-keygen</td><td class="full"><span class="acro">ssh</span> <span class="acro">key</span> <span class="acro">gen</span>eration</td><td class="note">生成密钥对</td><td class="where"><a href="第02章_SSH与FinalShell.html#keys">第2章 免密登录</a></td></tr>
+      <tr><td class="cmd">sshd</td><td class="full"><span class="acro">ssh</span> <span class="acro">d</span>aemon</td><td class="note">远端的 SSH 服务进程</td><td class="where"><a href="第05章_进程与会话.html#service">第5章 服务排障</a></td></tr>
+      <tr><td class="cmd">su</td><td class="full"><span class="acro">s</span>ubstitute <span class="acro">u</span>ser</td><td class="note">切换用户（- = --login 完整登录环境）</td><td class="where"><a href="第04章_文件系统与权限.html#user">第4章 用户与用户组</a></td></tr>
+      <tr><td class="cmd">sudo</td><td class="full"><span class="acro">s</span>ubstitute <span class="acro">u</span>ser an<span class="acro">d</span> d<span class="acro">o</span><br>（通行理解 <span class="acro">s</span>uper <span class="acro">u</span>ser <span class="acro">d</span><span class="acro">o</span>）</td><td class="note">以管理员身份执行；本义是"换用户再执行"</td><td class="where"><a href="第04章_文件系统与权限.html#perm">第4章 权限核心</a></td></tr>
+      <tr><td class="cmd">systemctl</td><td class="full"><span class="acro">system</span> <span class="acro">c</span>on<span class="acro">t</span>ro<span class="acro">l</span></td><td class="note">systemd 的系统控制工具</td><td class="where"><a href="第05章_进程与会话.html#service">第5章 服务排障</a></td></tr>
+      <tr><td class="cmd">tar</td><td class="full"><span class="acro">t</span>ape <span class="acro">a</span><span class="acro">r</span>chive</td><td class="note">打包归档（-czf 打包压缩、-xzf 解开）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd" id="L-t">test / [ ]</td><td class="full"><span class="acro">test</span></td><td class="note">条件测试（-f 文件存在、-eq 数值相等）</td><td class="where"><a href="第07章_脚本与定时.html#syntax">第7章 脚本基础语法</a></td></tr>
+      <tr><td class="cmd">top</td><td class="full"><span class="acro">top</span>（占用资源“最靠前”的进程）</td><td class="note">实时动态视图</td><td class="where"><a href="第05章_进程与会话.html#process">第5章 看进程</a></td></tr>
+      <tr><td class="cmd">touch</td><td class="full"><span class="acro">touch</span></td><td class="note">字面"触碰"——建空文件或更新时间戳</td><td class="where"><a href="第04章_文件系统与权限.html#ops">第4章 文件操作</a></td></tr>
+      <tr><td class="cmd">tr</td><td class="full"><span class="acro">tr</span>anslate</td><td class="note">字符转换</td><td class="where"><a href="第07章_脚本与定时.html#trio">第7章 文本三剑客</a></td></tr>
+      <tr><td class="cmd">type</td><td class="full"><span class="acro">type</span></td><td class="note">"类型"——外部程序/内建/别名</td><td class="where"><a href="第03章_命令行工具与工作环境.html#lookup">第3章 自助查阅</a></td></tr>
+      <tr><td class="cmd" id="L-u">uname</td><td class="full"><span class="acro">u</span>nix <span class="acro">name</span></td><td class="note">显示系统与内核信息</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd">uniq</td><td class="full"><span class="acro">uniq</span>ue</td><td class="note">去重（相邻行）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd">uptime</td><td class="full"><span class="acro">up</span> <span class="acro">time</span></td><td class="note">运行时长与负载均值</td><td class="where"><a href="第03章_命令行工具与工作环境.html#envcheck">第3章 认识环境</a></td></tr>
+      <tr><td class="cmd" id="L-v">venv</td><td class="full"><span class="acro">v</span>irtual <span class="acro">env</span>ironment</td><td class="note">虚拟环境（python3 -m venv）</td><td class="where"><a href="第09章_远程环境搭建.html#python">第9章 远端 Python</a></td></tr>
+      <tr><td class="cmd" id="L-w">wc</td><td class="full"><span class="acro">w</span>ord <span class="acro">c</span>ount</td><td class="note">统计行/词/字节数</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+      <tr><td class="cmd">which</td><td class="full"><span class="acro">which</span></td><td class="note">"哪一个"——可执行文件在哪</td><td class="where"><a href="第03章_命令行工具与工作环境.html#lookup">第3章 自助查阅</a></td></tr>
+      <tr><td class="cmd">whoami</td><td class="full"><span class="acro">w</span><span class="acro">h</span><span class="acro">o</span> <span class="acro">a</span><span class="acro">m</span> <span class="acro">i</span></td><td class="note">"我是谁"</td><td class="where"><a href="第04章_文件系统与权限.html#user">第4章 用户与用户组</a></td></tr>
+      <tr><td class="cmd" id="L-z">zip</td><td class="full"><span class="acro">zip</span></td><td class="note">打包压缩（-r 递归；与 Windows 互通）</td><td class="where"><a href="第03章_命令行工具与工作环境.html#cmds">第3章 常用操作命令</a></td></tr>
+    </table>
+  </div>
+
+  <div class="tip">
+    <b>关于全称的两点说明：</b>① 有些名字并非严格缩写——<code>awk</code> 是三位作者姓氏首字母，<code>ping</code> 本名取自声纳声、民间才附会成 Packet Internet Groper，<code>git</code> 是作者自嘲式命名；表中标注了通行说法。② 参数的全称（如 <code>-p</code>=parents）在各章代码注释里就地标注，本表只列命令名本身。
+  </div>
+
+</div>
+</body>
+</html>
